@@ -4,6 +4,16 @@ A one-page site that draws an Apple-style Liquid Glass panel from **Snell's law*
 and checks both formulas in the reader's browser. It shows that two laws of optics can produce the look Apple
 describes. It does not claim that Apple uses them: Apple has not published how Liquid Glass is rendered.
 
+## Background
+
+Apple introduced Liquid Glass in June 2025 and describes it in optical terms: it "reflects and refracts its
+surroundings". Apple has not published how it is rendered. Web glass effects ("glassmorphism") usually blur the
+backdrop with CSS, which frosts it but does not bend it. A
+[kube.io article](https://kube.io/blog/liquid-glass-css-svg/) bends the backdrop with an SVG displacement map
+computed from Snell's law, in Chromium only and without the Fresnel equations. This project asks whether Snell's law
+and the Fresnel equations together are enough to reproduce the features Apple names, and evaluates both per pixel in
+WebGL2.
+
 ## Run it
 
 ```sh

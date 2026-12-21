@@ -110,6 +110,29 @@
       </div>
 
       <div class="paper">
+      <section class="background">
+        <h2>Background</h2>
+        <p>
+          Apple introduced Liquid Glass in June 2025 as the new material for its software across its platforms. Apple's
+          <a href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/">announcement</a>
+          says it "reflects and refracts its surroundings", which are optical terms, but Apple has not published how it
+          is rendered.
+        </p>
+        <p>
+          On the web, glass effects are usually "glassmorphism": a CSS backdrop blur behind a translucent fill and a
+          light border. That frosts what is behind a panel but does not bend it, so it misses the lensing at the edge
+          that marks Liquid Glass. A
+          <a href="https://kube.io/blog/liquid-glass-css-svg/">kube.io article</a> bends the backdrop with an SVG
+          displacement map computed from Snell's law; it runs only in Chromium and lights the rim from the surface's
+          direction alone, without the Fresnel equations.
+        </p>
+        <p>
+          This page asks whether two laws of optics are enough to reproduce the features Apple names: Snell's law for
+          refraction and the Fresnel equations for reflection. It evaluates both for every pixel in WebGL2 and checks
+          each formula against its textbook value.
+        </p>
+      </section>
+
       <section class="formulas">
         <h2>How each formula is used</h2>
         <p>
