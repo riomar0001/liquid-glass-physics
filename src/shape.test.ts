@@ -1,4 +1,4 @@
-import { fitShape, SHAPES } from "./shape";
+import { fitShape, scaleShape, SHAPES } from "./shape";
 
 test("a shape that fits keeps its design size", () => {
   expect(fitShape(SHAPES.rectangle, 1000, 1000)).toEqual({ w: 360, h: 200, radius: 44 });
@@ -25,4 +25,14 @@ test("a capsule's ends are full semicircles", () => {
 test("an empty stage is rejected", () => {
   expect(() => fitShape(SHAPES.circle, 0, 400)).toThrow(RangeError);
   expect(() => fitShape(SHAPES.circle, 400, Number.NaN)).toThrow(RangeError);
+});
+
+test("scaling a shape scales its size and corner radius together", () => {
+  expect(scaleShape(SHAPES.rectangle, 0.5)).toEqual({ w: 180, h: 100, radius: 22 });
+  expect(scaleShape(SHAPES.circle, 1.4).radius).toBeCloseTo(154, 9);
+});
+
+test("a non-positive or non-finite scale is rejected", () => {
+  expect(() => scaleShape(SHAPES.circle, 0)).toThrow(RangeError);
+  expect(() => scaleShape(SHAPES.circle, Number.POSITIVE_INFINITY)).toThrow(RangeError);
 });
