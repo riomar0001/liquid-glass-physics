@@ -15,78 +15,95 @@
       <header class="intro">
         <h1>Liquid Glass from two laws of optics</h1>
         <p>
-          The panel below bends and reflects light with Snell's law and the Fresnel equations. Drag it across the page,
-          change the refractive index, or switch each law off to see what it contributes. The design choices layered on
-          top are listed at the end of the page.
+          The glass below bends and reflects light with Snell's law and the Fresnel equations. Switch each law off, change
+          the material, or drag the glass to see what each one contributes. Design choices layered on top are listed at
+          the end.
         </p>
       </header>
 
-      <section class="stage" id="stage" aria-label="Live glass demo">
-        <canvas id="glass"></canvas>
-        <div class="panel" id="panel" tabindex="0" role="group" aria-label="Glass panel. Drag it, or move it with the arrow keys.">
-          <span class="readout-n" id="readout-n">n = 1.50</span>
-          <span class="readout-r" id="readout-r">R₀ = 4.0%</span>
-        </div>
-        <p class="stage-message" id="stage-message" hidden>
-          This browser cannot run WebGL2, so the live panel is off. The checks and plots below still run.
-        </p>
-      </section>
+      <div class="workbench">
+        <section class="stage" id="stage" aria-label="Live glass demo">
+          <canvas id="glass"></canvas>
+          <div class="panel" id="panel" tabindex="0" role="group" aria-label="Glass. Drag it, or move it with the arrow keys."></div>
+          <p class="readout"><span class="readout-n" id="readout-n">n = 1.50</span><span class="readout-r" id="readout-r">R₀ = 4.0%</span></p>
+          <p class="stage-hint">Drag the glass, or focus it and use the arrow keys.</p>
+          <p class="stage-message" id="stage-message" hidden>
+            This browser cannot run WebGL2, so the live glass is off. The checks and plots below still run.
+          </p>
+        </section>
 
-      <section class="controls" aria-label="Controls">
-        <div class="choices">
-          <fieldset class="laws">
+        <form class="controls" id="controls" aria-label="Glass controls">
+          <fieldset class="group">
             <legend>Laws</legend>
-            <label><input type="checkbox" id="snell" checked /> Snell's law <span class="hint">refraction at the rim</span></label>
-            <label><input type="checkbox" id="fresnel" checked /> Fresnel equations <span class="hint">reflection and highlight</span></label>
+            <label class="check"><input type="checkbox" id="snell" checked /> <span>Snell's law <span class="hint">bends light at the rim</span></span></label>
+            <label class="check"><input type="checkbox" id="fresnel" checked /> <span>Fresnel equations <span class="hint">reflection and the rim highlight</span></span></label>
           </fieldset>
-          <fieldset class="laws shapes">
+
+          <fieldset class="group">
+            <legend>Material</legend>
+            <div class="slider">
+              <label for="n">Refractive index n</label>
+              <output for="n" id="n-out">1.50</output>
+              <input type="range" id="n" min="1" max="2.4" step="0.01" value="1.5" />
+            </div>
+            <div class="presets" role="group" aria-label="Material presets">
+              <button type="button" data-n="1">Air 1.00</button>
+              <button type="button" data-n="1.33">Water 1.33</button>
+              <button type="button" data-n="1.52">Crown glass 1.52</button>
+              <button type="button" data-n="1.77">Sapphire 1.77</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="group">
             <legend>Shape</legend>
-            <label><input type="radio" name="shape" value="rectangle" checked /> Rounded rectangle <span class="hint">panels and sheets</span></label>
-            <label><input type="radio" name="shape" value="capsule" /> Capsule <span class="hint">tab bars and buttons</span></label>
-            <label><input type="radio" name="shape" value="circle" /> Circle <span class="hint">round controls</span></label>
-            <label><input type="radio" name="shape" value="square" /> Rounded square <span class="hint">app icons</span></label>
+            <div class="shape-options">
+              <label class="tile"><input type="radio" name="shape" value="rectangle" checked /><span class="glyph glyph-rectangle" aria-hidden="true"></span><span>Rectangle <span class="hint">panels</span></span></label>
+              <label class="tile"><input type="radio" name="shape" value="capsule" /><span class="glyph glyph-capsule" aria-hidden="true"></span><span>Capsule <span class="hint">tab bars</span></span></label>
+              <label class="tile"><input type="radio" name="shape" value="circle" /><span class="glyph glyph-circle" aria-hidden="true"></span><span>Circle <span class="hint">buttons</span></span></label>
+              <label class="tile"><input type="radio" name="shape" value="square" /><span class="glyph glyph-square" aria-hidden="true"></span><span>Square <span class="hint">app icons</span></span></label>
+            </div>
           </fieldset>
-        </div>
 
-        <div class="sliders">
-          <div class="slider">
-            <label for="n">Refractive index n</label>
-            <input type="range" id="n" min="1" max="2.4" step="0.01" value="1.5" />
-            <output for="n" id="n-out">1.50</output>
-          </div>
-          <div class="presets" role="group" aria-label="Material presets">
-            <button type="button" data-n="1">Air 1.00</button>
-            <button type="button" data-n="1.33">Water 1.33</button>
-            <button type="button" data-n="1.52">Crown glass 1.52</button>
-            <button type="button" data-n="1.77">Sapphire 1.77</button>
-          </div>
-          <div class="slider">
-            <label for="thickness">Glass thickness</label>
-            <input type="range" id="thickness" min="4" max="80" step="1" value="56" />
-            <output for="thickness" id="thickness-out">56 px</output>
-          </div>
-          <div class="slider">
-            <label for="bezel">Bezel width</label>
-            <input type="range" id="bezel" min="4" max="120" step="1" value="44" />
-            <output for="bezel" id="bezel-out">44 px</output>
-          </div>
-          <div class="slider">
-            <label for="light">Light angle</label>
-            <input type="range" id="light" min="0" max="359" step="1" value="135" />
-            <output for="light" id="light-out">135°</output>
-          </div>
-          <div class="tilt" id="tilt-group" hidden>
-            <button type="button" id="tilt" aria-pressed="false">Move the light by tilting the phone</button>
-            <p class="tilt-status" id="tilt-status" role="status"></p>
-          </div>
-          <div class="slider">
-            <label for="blur">Blur</label>
-            <input type="range" id="blur" min="0" max="20" step="0.5" value="4" />
-            <output for="blur" id="blur-out">4 px</output>
-          </div>
-        </div>
-      </section>
+          <fieldset class="group">
+            <legend>Glass</legend>
+            <div class="slider">
+              <label for="thickness">Thickness</label>
+              <output for="thickness" id="thickness-out">56 px</output>
+              <input type="range" id="thickness" min="4" max="80" step="1" value="56" />
+            </div>
+            <div class="slider">
+              <label for="bezel">Bezel width</label>
+              <output for="bezel" id="bezel-out">44 px</output>
+              <input type="range" id="bezel" min="4" max="120" step="1" value="44" />
+            </div>
+          </fieldset>
 
+          <fieldset class="group">
+            <legend>Light</legend>
+            <div class="slider">
+              <label for="light">Angle</label>
+              <output for="light" id="light-out">135°</output>
+              <input type="range" id="light" min="0" max="359" step="1" value="135" />
+            </div>
+            <div class="tilt" id="tilt-group" hidden>
+              <button type="button" id="tilt" aria-pressed="false">Move the light by tilting the phone</button>
+              <p class="tilt-status" id="tilt-status" role="status"></p>
+            </div>
+          </fieldset>
+
+          <fieldset class="group">
+            <legend>Look</legend>
+            <div class="slider">
+              <label for="blur">Blur</label>
+              <output for="blur" id="blur-out">4 px</output>
+              <input type="range" id="blur" min="0" max="20" step="0.5" value="4" />
+            </div>
+          </fieldset>
+
+        </form>
+      </div>
+
+      <div class="paper">
       <section class="figures">
         <h2>What the formulas predict</h2>
         <div class="figure-row">
@@ -164,6 +181,7 @@
           features Apple describes, not that Apple uses them.
         </p>
       </section>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

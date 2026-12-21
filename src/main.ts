@@ -97,10 +97,13 @@ function clampPanel(): void {
   state.panel.y = Math.min(Math.max(0, state.panel.y), Math.max(0, h - state.panel.h));
 }
 
-function setShape(name: ShapeName): void {
+/** Applies the chosen shape, keeping the glass centred where it was. */
+function reshape(): void {
   const cx = state.panel.x + state.panel.w / 2;
   const cy = state.panel.y + state.panel.h / 2;
-  shapeName = name;
+  const checked = shapeRadios.find((r) => r.checked);
+  if (!checked || !isShapeName(checked.value)) throw new Error(`main: no known shape selected (${checked?.value})`);
+  shapeName = checked.value;
   clampPanel();
   state.panel.x = cx - state.panel.w / 2;
   state.panel.y = cy - state.panel.h / 2;
@@ -273,12 +276,7 @@ async function start(): Promise<void> {
       updateFromInputs();
     });
   }
-  for (const radio of shapeRadios) {
-    radio.addEventListener("change", () => {
-      if (!isShapeName(radio.value)) throw new Error(`main: unknown shape "${radio.value}"`);
-      setShape(radio.value);
-    });
-  }
+  for (const radio of shapeRadios) radio.addEventListener("change", reshape);
   wireDrag();
   wireTilt();
   new ResizeObserver(() => {
