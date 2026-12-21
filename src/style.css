@@ -1,0 +1,85 @@
+:root {
+  --paper: #f3f6f8;
+  --bench: #e9eef2;
+  --ink: #14212b;
+  --ink-soft: #4a5a66;
+  --rule: #c9d3db;
+  --cobalt: #2d5bd7;
+  --sodium: #f2b705;
+  --pass: #1e7a4c;
+  --fail: #b3261e;
+  --serif: "STIX Two Text", "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem/1.6 var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+}
+
+h1, h2 { font-weight: 500; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.75rem); letter-spacing: -0.01em; max-width: 18ch; }
+h2 { font-size: 1.625rem; margin-bottom: 0.75rem; }
+p { margin: 0 0 1rem; max-width: 68ch; }
+a { color: var(--cobalt); text-underline-offset: 0.15em; }
+
+:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+
+.intro { margin-bottom: 2rem; }
+.intro p { margin-top: 1rem; color: var(--ink-soft); }
+
+.stage {
+  position: relative;
+  height: clamp(380px, 62vh, 640px);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--bench);
+  touch-action: none;
+}
+
+.stage canvas { display: block; width: 100%; height: 100%; }
+
+.panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  cursor: grab;
+  user-select: none;
+  color: var(--ink);
+}
+.panel.dragging { cursor: grabbing; }
+.readout-n { font-style: italic; font-size: 2.25rem; line-height: 1; }
+.readout-r { font-family: var(--sans); font-size: 0.875rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.stage-message {
+  position: absolute;
+  inset: auto 1.5rem 1.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 720px) {
+  main { padding-top: 2rem; }
+}

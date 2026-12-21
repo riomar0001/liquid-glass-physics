@@ -3,9 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Liquid Glass from Snell's law and Fresnel equations</title>
+    <title>Liquid Glass from Snell's law and the Fresnel equations</title>
+    <meta name="description" content="A glass panel drawn from two laws of optics, with every formula checked in your browser." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <main>
+      <header class="intro">
+        <h1>Liquid Glass from two laws of optics</h1>
+        <p>
+          The panel below is drawn from Snell's law and the Fresnel equations, plus a blur. Drag it across the page,
+          change the refractive index, or switch each law off to see what it contributes.
+        </p>
+      </header>
+
+      <section class="stage" id="stage" aria-label="Live glass demo">
+        <canvas id="glass"></canvas>
+        <div class="panel" id="panel" tabindex="0" role="group" aria-label="Glass panel. Drag it, or move it with the arrow keys.">
+          <span class="readout-n" id="readout-n">n = 1.50</span>
+          <span class="readout-r" id="readout-r">R₀ = 4.0%</span>
+        </div>
+        <p class="stage-message" id="stage-message" hidden>
+          This browser cannot run WebGL2, so the live panel is off. The checks and plots below still run.
+        </p>
+      </section>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
