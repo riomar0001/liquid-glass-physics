@@ -9,7 +9,7 @@ export type GlassState = {
   blur: number;
   snell: boolean;
   fresnel: boolean;
-  /** Direction from the panel centre toward the light, in panel half-sizes (y down). */
+  /** Direction from the panel centre toward the light, in panel halfSize-sizes (y down). */
   light: { x: number; y: number };
 };
 
@@ -45,8 +45,8 @@ const float LIGHT_INTENSITY = 6.0;
 const float TINT = 0.06;
 const float FALLBACK_HIGHLIGHT = 0.55;
 
-float roundedBox(vec2 p, vec2 centre, vec2 half, float r) {
-  vec2 q = abs(p - centre) - (half - r);
+float roundedBox(vec2 p, vec2 centre, vec2 halfSize, float r) {
+  vec2 q = abs(p - centre) - (halfSize - r);
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
@@ -81,19 +81,19 @@ vec3 blurred(vec2 p) {
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
-  vec2 half = uPanel.zw * 0.5;
-  vec2 centre = uPanel.xy + half;
-  float r = min(uRadius, min(half.x, half.y));
-  float sdf = roundedBox(p, centre, half, r);
+  vec2 halfSize = uPanel.zw * 0.5;
+  vec2 centre = uPanel.xy + halfSize;
+  float r = min(uRadius, min(halfSize.x, halfSize.y));
+  float sdf = roundedBox(p, centre, halfSize, r);
   vec3 outside = sampleBg(p);
   if (sdf > 1.0) { outColor = vec4(outside, 1.0); return; }
 
   vec2 e = vec2(0.5, 0.0);
-  vec2 grad = vec2(roundedBox(p + e.xy, centre, half, r) - roundedBox(p - e.xy, centre, half, r),
-                   roundedBox(p + e.yx, centre, half, r) - roundedBox(p - e.yx, centre, half, r));
+  vec2 grad = vec2(roundedBox(p + e.xy, centre, halfSize, r) - roundedBox(p - e.xy, centre, halfSize, r),
+                   roundedBox(p + e.yx, centre, halfSize, r) - roundedBox(p - e.yx, centre, halfSize, r));
   vec2 g = length(grad) > 0.0 ? normalize(grad) : vec2(0.0);
 
-  float bezel = min(uBezel, min(half.x, half.y));
+  float bezel = min(uBezel, min(halfSize.x, halfSize.y));
   float d = -sdf;
   float t = clamp(d / bezel, 1e-4, 1.0);
   float slope = d < bezel ? squircleSlope(t) * uThickness / bezel : 0.0;
@@ -102,7 +102,7 @@ void main() {
   if (uSnell && d < bezel) {
     float incidence = atan(slope);
     float refracted = asin(sin(incidence) / uN);
-    shift = min(squircle(t) * uThickness * tan(incidence - refracted), min(half.x, half.y));
+    shift = min(squircle(t) * uThickness * tan(incidence - refracted), min(halfSize.x, halfSize.y));
   }
   // A convex rim bends rays inward, so each pixel shows the backdrop from deeper inside the panel.
   vec3 c = blurred(p - g * shift);
