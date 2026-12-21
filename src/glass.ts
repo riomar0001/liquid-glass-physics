@@ -1,0 +1,242 @@
+export type GlassState = {
+  /** Panel rectangle and corner radius, CSS px relative to the canvas. */
+  panel: { x: number; y: number; w: number; h: number; radius: number };
+  n: number;
+  /** Glass thickness and bezel width, CSS px. */
+  thickness: number;
+  bezel: number;
+  /** Gaussian blur σ of what is seen through the glass, CSS px. */
+  blur: number;
+  snell: boolean;
+  fresnel: boolean;
+  /** Direction from the panel centre toward the light, in panel half-sizes (y down). */
+  light: { x: number; y: number };
+};
+
+export type GlassRenderer = {
+  render(state: GlassState): void;
+  setBackground(background: HTMLCanvasElement): void;
+  dispose(): void;
+};
+
+const VERTEX = `#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+`;
+
+// The same formulas as src/physics.ts (squircle bezel, Snell's law, exact Fresnel), evaluated per pixel.
+const FRAGMENT = `#version 300 es
+precision highp float;
+uniform sampler2D uBg;
+uniform vec2 uRes;
+uniform vec4 uPanel;
+uniform float uRadius;
+uniform float uBezel;
+uniform float uThickness;
+uniform float uN;
+uniform float uBlur;
+uniform float uDpr;
+uniform bool uSnell;
+uniform bool uFresnel;
+uniform vec2 uLight;
+out vec4 outColor;
+
+const float LIGHT_INTENSITY = 6.0;
+const float TINT = 0.06;
+const float FALLBACK_HIGHLIGHT = 0.55;
+
+float roundedBox(vec2 p, vec2 centre, vec2 half, float r) {
+  vec2 q = abs(p - centre) - (half - r);
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+float squircle(float t) { return pow(1.0 - pow(1.0 - t, 4.0), 0.25); }
+float squircleSlope(float t) { float u = 1.0 - t; return u * u * u / pow(1.0 - u * u * u * u, 0.75); }
+
+float fresnelR(float cosI, float n1, float n2) {
+  float sinT = n1 / n2 * sqrt(max(0.0, 1.0 - cosI * cosI));
+  if (sinT >= 1.0) return 1.0;
+  float cosT = sqrt(1.0 - sinT * sinT);
+  float rs = (n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT);
+  float rp = (n1 * cosT - n2 * cosI) / (n1 * cosT + n2 * cosI);
+  return 0.5 * (rs * rs + rp * rp);
+}
+
+vec3 sampleBg(vec2 p) { return texture(uBg, clamp(p / uRes, vec2(0.0), vec2(1.0))).rgb; }
+
+// 16-tap Gaussian over a golden-angle disc of radius 2σ.
+vec3 blurred(vec2 p) {
+  if (uBlur < 0.5) return sampleBg(p);
+  vec3 sum = vec3(0.0);
+  float total = 0.0;
+  for (int i = 0; i < 16; i++) {
+    float r = sqrt((float(i) + 0.5) / 16.0) * 2.0 * uBlur;
+    float a = float(i) * 2.39996323;
+    float w = exp(-0.5 * r * r / (uBlur * uBlur));
+    sum += sampleBg(p + r * vec2(cos(a), sin(a))) * w;
+    total += w;
+  }
+  return sum / total;
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 half = uPanel.zw * 0.5;
+  vec2 centre = uPanel.xy + half;
+  float r = min(uRadius, min(half.x, half.y));
+  float sdf = roundedBox(p, centre, half, r);
+  vec3 outside = sampleBg(p);
+  if (sdf > 1.0) { outColor = vec4(outside, 1.0); return; }
+
+  vec2 e = vec2(0.5, 0.0);
+  vec2 grad = vec2(roundedBox(p + e.xy, centre, half, r) - roundedBox(p - e.xy, centre, half, r),
+                   roundedBox(p + e.yx, centre, half, r) - roundedBox(p - e.yx, centre, half, r));
+  vec2 g = length(grad) > 0.0 ? normalize(grad) : vec2(0.0);
+
+  float bezel = min(uBezel, min(half.x, half.y));
+  float d = -sdf;
+  float t = clamp(d / bezel, 1e-4, 1.0);
+  float slope = d < bezel ? squircleSlope(t) * uThickness / bezel : 0.0;
+
+  float shift = 0.0;
+  if (uSnell && d < bezel) {
+    float incidence = atan(slope);
+    float refracted = asin(sin(incidence) / uN);
+    shift = min(squircle(t) * uThickness * tan(incidence - refracted), min(half.x, half.y));
+  }
+  // A convex rim bends rays inward, so each pixel shows the backdrop from deeper inside the panel.
+  vec3 c = blurred(p - g * shift);
+  c = mix(c, vec3(1.0), TINT);
+
+  if (uFresnel) {
+    vec3 N = normalize(vec3(g * slope, 1.0));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    float R = fresnelR(clamp(dot(N, V), 0.0, 1.0), 1.0, uN);
+    vec3 reflection = mix(blurred(p + g * (shift + 2.0 * bezel)), vec3(1.0), 0.5);
+    c = mix(c, reflection, R);
+    vec3 L = normalize(vec3(uLight.x, uLight.y, 0.7));
+    vec3 H = normalize(L + V);
+    float spec = pow(max(dot(N, H), 0.0), 60.0) * fresnelR(clamp(dot(L, H), 0.0, 1.0), 1.0, uN);
+    c += vec3(spec * LIGHT_INTENSITY);
+  } else {
+    vec2 lightDir = vec2(-0.70710678, -0.70710678);
+    float facing = abs(dot(g, lightDir));
+    float rim = max(0.0, 1.0 - abs(d - 1.5 * uDpr) / (1.25 * uDpr)) * (0.2 + 0.8 * facing * facing);
+    c = mix(c, vec3(1.0), rim * FALLBACK_HIGHLIGHT);
+  }
+
+  float coverage = clamp(0.5 - sdf, 0.0, 1.0);
+  outColor = vec4(mix(outside, clamp(c, 0.0, 1.0), coverage), 1.0);
+}
+`;
+
+function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
+  const shader = gl.createShader(type);
+  if (!shader) throw new Error("glass: createShader failed");
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(shader);
+    gl.deleteShader(shader);
+    throw new Error(`glass: shader compile failed: ${log}`);
+  }
+  return shader;
+}
+
+function link(gl: WebGL2RenderingContext): WebGLProgram {
+  const program = gl.createProgram();
+  const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
+  const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(program);
+    gl.deleteProgram(program);
+    throw new Error(`glass: program link failed: ${log}`);
+  }
+  return program;
+}
+
+function validate(state: GlassState): void {
+  const { panel, n, thickness, bezel, blur, light } = state;
+  const finite = [panel.x, panel.y, panel.w, panel.h, panel.radius, n, thickness, bezel, blur, light.x, light.y].every(Number.isFinite);
+  if (!finite || panel.w <= 0 || panel.h <= 0 || panel.radius < 0 || n < 1 || thickness <= 0 || bezel <= 0 || blur < 0) {
+    throw new RangeError(`glass: invalid state ${JSON.stringify(state)}`);
+  }
+}
+
+/** Draws the background and a glass panel over it. Returns null where WebGL2 or the shader is unavailable. */
+export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasElement): GlassRenderer | null {
+  const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: false });
+  if (!gl) {
+    console.warn("[glass] WebGL2 unavailable");
+    return null;
+  }
+  let program: WebGLProgram;
+  try {
+    program = link(gl);
+  } catch (err) {
+    console.warn("[glass]", err);
+    return null;
+  }
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const aPos = gl.getAttribLocation(program, "aPos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  const upload = (bg: HTMLCanvasElement) => {
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
+  };
+  upload(background);
+
+  const loc = (name: string) => gl.getUniformLocation(program, name);
+  const u = {
+    res: loc("uRes"), panel: loc("uPanel"), radius: loc("uRadius"), bezel: loc("uBezel"), thickness: loc("uThickness"),
+    n: loc("uN"), blur: loc("uBlur"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"),
+  };
+
+  return {
+    render(state) {
+      validate(state);
+      const dpr = canvas.width / Math.max(1, canvas.clientWidth);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(program);
+      gl.bindVertexArray(vao);
+      gl.uniform2f(u.res, canvas.width, canvas.height);
+      gl.uniform4f(u.panel, state.panel.x * dpr, state.panel.y * dpr, state.panel.w * dpr, state.panel.h * dpr);
+      gl.uniform1f(u.radius, state.panel.radius * dpr);
+      gl.uniform1f(u.bezel, state.bezel * dpr);
+      gl.uniform1f(u.thickness, state.thickness * dpr);
+      gl.uniform1f(u.n, state.n);
+      gl.uniform1f(u.blur, state.blur * dpr);
+      gl.uniform1f(u.dpr, dpr);
+      gl.uniform1i(u.snell, state.snell ? 1 : 0);
+      gl.uniform1i(u.fresnel, state.fresnel ? 1 : 0);
+      gl.uniform2f(u.light, state.light.x, state.light.y);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    setBackground: upload,
+    dispose() {
+      gl.deleteTexture(texture);
+      gl.deleteBuffer(buffer);
+      gl.deleteVertexArray(vao);
+      gl.deleteProgram(program);
+    },
+  };
+}
