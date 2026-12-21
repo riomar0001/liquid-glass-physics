@@ -6,6 +6,7 @@ import { typesetMath } from "./math";
 import { fresnel } from "./physics";
 import { fitShape, isShapeName, scaleShape, SHAPES, type ShapeName } from "./shape";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
+import { parseThemePref, resolveTheme, SCENES, THEME_STORAGE_KEY, type Theme, type ThemePref } from "./theme";
 
 const KEY_STEP = 8;
 const KEY_STEP_LARGE = 32;
@@ -67,6 +68,7 @@ const state: GlassState = {
   snell: true,
   fresnel: true,
   light: lightFromAngle(DEFAULT_LIGHT_ANGLE),
+  sky: SCENES.light.sky,
 };
 
 function renderChecks(): void {
@@ -142,7 +144,7 @@ function resize(): void {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(stage.clientWidth * dpr);
   canvas.height = Math.round(stage.clientHeight * dpr);
-  drawBackground(background, canvas.width, canvas.height, dpr);
+  drawBackground(background, canvas.width, canvas.height, dpr, SCENES[theme].backdrop);
   renderer?.setBackground(background);
   clampPanel();
   scheduleRender();
@@ -164,8 +166,7 @@ function updateFromInputs(): void {
   readoutN.textContent = `n = ${state.n.toFixed(2)}`;
   readoutR.textContent = `R₀ = ${(fresnel(1, 1, state.n).r * 100).toFixed(1)}%`;
   for (const b of presets) b.setAttribute("aria-pressed", String(Number(b.dataset.n) === state.n));
-  drawShiftPlot(shiftPlot, state.bezel, state.thickness, state.n);
-  drawFresnelPlot(fresnelPlot, state.n);
+  drawPlots();
   scheduleRender();
 }
 
@@ -268,8 +269,64 @@ function wireTilt(): void {
   });
 }
 
+function drawPlots(): void {
+  drawShiftPlot(shiftPlot, state.bezel, state.thickness, state.n, SCENES[theme].plot);
+  drawFresnelPlot(fresnelPlot, state.n, SCENES[theme].plot);
+}
+
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const themeRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="theme"]')];
+let themePref: ThemePref = readThemePref();
+let theme: Theme = resolveTheme(themePref, darkQuery.matches);
+
+function readThemePref(): ThemePref {
+  try {
+    return parseThemePref(localStorage.getItem(THEME_STORAGE_KEY));
+  } catch (err) {
+    // Storage can be blocked (private modes, strict cookie settings); the page then follows the system.
+    if (!(err instanceof DOMException)) throw err;
+    return "system";
+  }
+}
+
+function saveThemePref(pref: ThemePref): void {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, pref);
+  } catch (err) {
+    // Without storage the choice still applies; it is only forgotten on reload.
+    if (!(err instanceof DOMException)) throw err;
+    console.warn("[theme] could not save the theme choice:", err.message);
+  }
+}
+
+/** Recolours the page, the backdrop, the plots and the glass's reflected sky. */
+function applyTheme(): void {
+  theme = resolveTheme(themePref, darkQuery.matches);
+  document.documentElement.dataset.theme = theme;
+  for (const radio of themeRadios) radio.checked = radio.value === themePref;
+  state.sky = SCENES[theme].sky;
+  resize();
+  drawPlots();
+}
+
+function wireTheme(): void {
+  for (const radio of themeRadios) {
+    radio.addEventListener("change", () => {
+      themePref = parseThemePref(radio.value);
+      saveThemePref(themePref);
+      applyTheme();
+    });
+  }
+  darkQuery.addEventListener("change", () => {
+    if (themePref === "system") applyTheme();
+  });
+}
+
 async function start(): Promise<void> {
   typesetMath(document);
+  state.sky = SCENES[theme].sky;
+  for (const radio of themeRadios) radio.checked = radio.value === themePref;
+  wireTheme();
   renderChecks();
   // The background sets formulas in STIX Two; drawing before it loads would bake in the fallback face.
   await document.fonts.ready;
@@ -305,8 +362,7 @@ async function start(): Promise<void> {
   wireTilt();
   new ResizeObserver(() => {
     resize();
-    drawShiftPlot(shiftPlot, state.bezel, state.thickness, state.n);
-    drawFresnelPlot(fresnelPlot, state.n);
+    drawPlots();
   }).observe(stage);
   updateFromInputs();
 }

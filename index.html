@@ -10,6 +10,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      // Set the theme before first paint so a dark page never flashes light. src/theme.ts holds the same rules.
+      (function () {
+        var pref = "system";
+        try {
+          var stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") pref = stored;
+        } catch (err) {
+          // Storage blocked: follow the system.
+        }
+        var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <main>
@@ -17,6 +31,12 @@
         <h1>A Physics-Based Approach to Reproducing Apple's Liquid Glass Visual Effects Using Snell's Law and Fresnel Equations</h1>
         <p class="byline">Mario Inguito <i>et al.</i></p>
         <p class="source"><a href="https://github.com/riomar0001/liquid-glass-physics">Source code on GitHub</a></p>
+        <fieldset class="theme-switch">
+          <legend>Colour theme</legend>
+          <label><input type="radio" name="theme" value="system" checked />System</label>
+          <label><input type="radio" name="theme" value="light" />Light</label>
+          <label><input type="radio" name="theme" value="dark" />Dark</label>
+        </fieldset>
         <p>
           The glass below bends and reflects light with Snell's law and the Fresnel equations. Switch each law off, change
           the material, or drag the glass to see what each one contributes. Design choices layered on top are listed at

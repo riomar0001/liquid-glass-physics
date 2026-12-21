@@ -11,6 +11,8 @@ export type GlassState = {
   fresnel: boolean;
   /** Direction from the panel centre toward the light, in panel half-sizes (y down); √2 puts it on the edge. */
   light: { x: number; y: number };
+  /** Linear RGB, 0–1, of the room above the screen that the flat top reflects; the page does not model it. */
+  sky: readonly [number, number, number];
 };
 
 export type GlassRenderer = {
@@ -64,14 +66,13 @@ uniform float uDpr;
 uniform bool uSnell;
 uniform bool uFresnel;
 uniform vec2 uLight;
+uniform vec3 uSky;
 out vec4 outColor;
 
 // The light is a bright band on the horizon at the chosen angle. The rim faces the horizon, so only the rim
 // reflects it, in proportion to its Fresnel reflectance; the far rim gets a share, as light that crossed the glass.
 const float LIGHT_BRIGHTNESS = 1.6;
 const float FAR_RIM_SHARE = 0.5;
-// What the flat top reflects: the room above the screen, which the page does not model, as a plain light grey.
-const vec3 SKY = vec3(0.93, 0.95, 0.97);
 const float TINT = 0.06;
 const float FALLBACK_HIGHLIGHT = 0.55;
 
@@ -138,7 +139,7 @@ void main() {
     // where the backdrop beyond the edge and the light band are.
     float sideways = 1.0 - N.z;
     vec3 horizon = blurred(p + g * (shift + 2.0 * bezel)) + vec3(LIGHT_BRIGHTNESS * lobe);
-    vec3 reflection = mix(SKY, horizon, sideways);
+    vec3 reflection = mix(uSky, horizon, sideways);
     c = mix(c, reflection, R);
   } else {
     vec2 lightDir = vec2(-0.70710678, -0.70710678);
@@ -187,9 +188,9 @@ function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram {
 }
 
 function validate(state: GlassState): void {
-  const { panel, n, thickness, bezel, blur, light } = state;
-  const finite = [panel.x, panel.y, panel.w, panel.h, panel.radius, n, thickness, bezel, blur, light.x, light.y].every(Number.isFinite);
-  if (!finite || panel.w <= 0 || panel.h <= 0 || panel.radius < 0 || n < 1 || thickness <= 0 || bezel <= 0 || blur < 0) {
+  const { panel, n, thickness, bezel, blur, light, sky } = state;
+  const finite = [panel.x, panel.y, panel.w, panel.h, panel.radius, n, thickness, bezel, blur, light.x, light.y, ...sky].every(Number.isFinite);
+  if (!finite || sky.some((c) => c < 0 || c > 1) || panel.w <= 0 || panel.h <= 0 || panel.radius < 0 || n < 1 || thickness <= 0 || bezel <= 0 || blur < 0) {
     throw new RangeError(`glass: invalid state ${JSON.stringify(state)}`);
   }
 }
@@ -285,7 +286,7 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
   const loc = (name: string) => gl.getUniformLocation(program, name);
   const u = {
     res: loc("uRes"), panel: loc("uPanel"), radius: loc("uRadius"), bezel: loc("uBezel"), thickness: loc("uThickness"),
-    n: loc("uN"), bg: loc("uBg"), blurred: loc("uBlurred"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"),
+    n: loc("uN"), bg: loc("uBg"), blurred: loc("uBlurred"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"), sky: loc("uSky"),
   };
 
   return {
@@ -314,6 +315,7 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
       gl.uniform1i(u.snell, state.snell ? 1 : 0);
       gl.uniform1i(u.fresnel, state.fresnel ? 1 : 0);
       gl.uniform2f(u.light, state.light.x, state.light.y);
+      gl.uniform3f(u.sky, ...state.sky);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     setBackground: upload,

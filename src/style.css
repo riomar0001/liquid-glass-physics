@@ -9,10 +9,29 @@
   --sodium: #f2b705;
   --pass: #1e7a4c;
   --fail: #b3261e;
+  --surface: #ffffff;
+  --chip: rgb(243 246 248 / 0.88);
+  --shadow: rgb(20 33 43 / 0.12);
   --serif: "STIX Two Text", "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --gutter: 1.5rem;
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #0f1519;
+  --bench: #121a1f;
+  --ink: #e6edf2;
+  --ink-soft: #a3b3bf;
+  --rule: #2c3a44;
+  --cobalt: #8aa8ff;
+  --cobalt-tint: #1a2645;
+  --pass: #5cc98e;
+  --fail: #ff8a80;
+  --surface: #151c21;
+  --chip: rgb(15 21 25 / 0.82);
+  --shadow: rgb(0 0 0 / 0.45);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -46,6 +65,27 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .intro p { margin-top: 0.75rem; color: var(--ink-soft); }
 .intro .byline { margin-top: 0.6rem; color: var(--ink); font-size: 1.125rem; }
 .intro .source { margin-top: 0.15rem; font-family: var(--sans); font-size: 0.9375rem; }
+
+.theme-switch { display: inline-flex; gap: 0; margin: 0.75rem 0 0; padding: 0; border: 0; font-family: var(--sans); font-size: 0.875rem; }
+.theme-switch legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.theme-switch label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.theme-switch label + label { margin-left: -1px; }
+.theme-switch label:first-of-type { border-radius: 999px 0 0 999px; }
+.theme-switch label:last-of-type { border-radius: 0 999px 999px 0; }
+.theme-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.theme-switch label:hover { border-color: var(--ink-soft); z-index: 1; }
+.theme-switch label:has(input:checked) { border-color: var(--cobalt); background: var(--cobalt-tint); color: var(--cobalt); z-index: 2; }
+.theme-switch label:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 2px; z-index: 3; }
 
 /* Workbench: the glass stays in view while every control changes it. */
 .workbench {
@@ -84,7 +124,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   margin: 0;
   padding: 0.4rem 0.75rem;
   border-radius: 10px;
-  background: rgb(243 246 248 / 0.88);
+  background: var(--chip);
   pointer-events: none;
 }
 .readout {
@@ -183,7 +223,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   padding: 0.4rem 0.85rem;
   border: 1px solid var(--rule);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   cursor: pointer;
 }
@@ -203,7 +243,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   padding: 0.5rem 0.7rem;
   border: 1px solid var(--rule);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
   line-height: 1.25;
 }
@@ -263,7 +303,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   margin: 0.25rem 0 1rem;
   padding: 0.5rem 1rem;
   font-size: 1.05rem;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 8px;
   overflow-x: auto;
@@ -275,7 +315,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 .figure-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; }
 figure { margin: 0; }
-figure canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
+figure canvas { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
 figcaption { margin-top: 0.6rem; font-size: 0.95rem; color: var(--ink-soft); max-width: 60ch; }
 
 .table-wrap { overflow-x: auto; }
@@ -312,7 +352,7 @@ td.num { font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabu
     min-height: 16rem;
     margin-inline: calc(-1 * var(--gutter));
     border-radius: 0 0 18px 18px;
-    box-shadow: 0 6px 16px rgb(20 33 43 / 0.12);
+    box-shadow: 0 6px 16px var(--shadow);
   }
   .stage-hint { display: none; }
   .readout-n { font-size: 1.25rem; }

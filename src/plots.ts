@@ -1,18 +1,13 @@
 import { bezelShift, brewsterAngle, fresnel } from "./physics";
+import type { PlotColors } from "./theme";
 
-const INK = "#14212b";
-const SOFT = "#4a5a66";
-const RULE = "#dbe2e8";
-const COBALT = "#2d5bd7";
-const TEAL = "#16806d";
-const MAGENTA = "#b0336b";
 const SAMPLES = 180;
 
 type Frame = { ctx: CanvasRenderingContext2D; x: (v: number) => number; y: (v: number) => number; w: number; h: number };
 
 const PAD = { left: 52, right: 16, top: 16, bottom: 40 };
 
-function frame(canvas: HTMLCanvasElement, xMax: number, yMax: number, xLabel: string, yLabel: string, xTicks: number[], yTicks: number[], fmtY: (v: number) => string): Frame {
+function frame(canvas: HTMLCanvasElement, colors: PlotColors, xMax: number, yMax: number, xLabel: string, yLabel: string, xTicks: number[], yTicks: number[], fmtY: (v: number) => string): Frame {
   const dpr = window.devicePixelRatio || 1;
   const cssW = canvas.clientWidth || canvas.width;
   const cssH = (cssW * 300) / 520;
@@ -21,7 +16,8 @@ function frame(canvas: HTMLCanvasElement, xMax: number, yMax: number, xLabel: st
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("plots: 2D canvas context unavailable");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, cssW, cssH);
+  ctx.fillStyle = colors.paper;
+  ctx.fillRect(0, 0, cssW, cssH);
   const w = cssW - PAD.left - PAD.right;
   const h = cssH - PAD.top - PAD.bottom;
   const x = (v: number) => PAD.left + (v / xMax) * w;
@@ -29,11 +25,11 @@ function frame(canvas: HTMLCanvasElement, xMax: number, yMax: number, xLabel: st
 
   ctx.font = '12px system-ui, -apple-system, "Segoe UI", sans-serif';
   ctx.lineWidth = 1;
-  ctx.fillStyle = SOFT;
+  ctx.fillStyle = colors.soft;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   for (const v of yTicks) {
-    ctx.strokeStyle = RULE;
+    ctx.strokeStyle = colors.rule;
     ctx.beginPath();
     ctx.moveTo(PAD.left, y(v));
     ctx.lineTo(PAD.left + w, y(v));
@@ -43,13 +39,13 @@ function frame(canvas: HTMLCanvasElement, xMax: number, yMax: number, xLabel: st
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   for (const v of xTicks) ctx.fillText(String(v), x(v), PAD.top + h + 6);
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = colors.ink;
   ctx.beginPath();
   ctx.moveTo(PAD.left, PAD.top);
   ctx.lineTo(PAD.left, PAD.top + h);
   ctx.lineTo(PAD.left + w, PAD.top + h);
   ctx.stroke();
-  ctx.fillStyle = INK;
+  ctx.fillStyle = colors.ink;
   ctx.fillText(xLabel, PAD.left + w / 2, PAD.top + h + 22);
   ctx.save();
   ctx.translate(14, PAD.top + h / 2);
@@ -76,17 +72,17 @@ function niceMax(v: number): number {
   return 10 * step;
 }
 
-export function drawShiftPlot(canvas: HTMLCanvasElement, bezel: number, thickness: number, n: number): void {
+export function drawShiftPlot(canvas: HTMLCanvasElement, bezel: number, thickness: number, n: number, colors: PlotColors): void {
   const points: [number, number][] = [];
   for (let k = 0; k <= SAMPLES; k++) points.push([(k / SAMPLES) * 100, bezelShift(k / SAMPLES, bezel, thickness, n)]);
   const peak = Math.max(...points.map(([, s]) => s));
   const yMax = niceMax(peak * 1.1);
-  const f = frame(canvas, 100, yMax, "Position across the bezel (% from outer edge)", "Shift (px)", [0, 25, 50, 75, 100], [0, yMax / 2, yMax], (v) => v.toFixed(yMax < 2 ? 1 : 0));
-  curve(f, points, COBALT);
+  const f = frame(canvas, colors, 100, yMax, "Position across the bezel (% from outer edge)", "Shift (px)", [0, 25, 50, 75, 100], [0, yMax / 2, yMax], (v) => v.toFixed(yMax < 2 ? 1 : 0));
+  curve(f, points, colors.cobalt);
 }
 
-export function drawFresnelPlot(canvas: HTMLCanvasElement, n: number): void {
-  const f = frame(canvas, 90, 1, "Angle of incidence (°)", "Reflectance", [0, 15, 30, 45, 60, 75, 90], [0, 0.25, 0.5, 0.75, 1], (v) => v.toFixed(2));
+export function drawFresnelPlot(canvas: HTMLCanvasElement, n: number, colors: PlotColors): void {
+  const f = frame(canvas, colors, 90, 1, "Angle of incidence (°)", "Reflectance", [0, 15, 30, 45, 60, 75, 90], [0, 0.25, 0.5, 0.75, 1], (v) => v.toFixed(2));
   const rs: [number, number][] = [];
   const rp: [number, number][] = [];
   const r: [number, number][] = [];
@@ -97,13 +93,13 @@ export function drawFresnelPlot(canvas: HTMLCanvasElement, n: number): void {
     rp.push([a, terms.rp]);
     r.push([a, terms.r]);
   }
-  curve(f, rs, TEAL, [6, 4]);
-  curve(f, rp, MAGENTA, [2, 3]);
-  curve(f, r, COBALT);
+  curve(f, rs, colors.teal, [6, 4]);
+  curve(f, rp, colors.magenta, [2, 3]);
+  curve(f, r, colors.cobalt);
 
   const brewster = (brewsterAngle(1, n) * 180) / Math.PI;
   const { ctx } = f;
-  ctx.strokeStyle = SOFT;
+  ctx.strokeStyle = colors.soft;
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 3]);
   ctx.beginPath();
@@ -111,18 +107,18 @@ export function drawFresnelPlot(canvas: HTMLCanvasElement, n: number): void {
   ctx.lineTo(f.x(brewster), f.y(1));
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = SOFT;
+  ctx.fillStyle = colors.soft;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillText(`Brewster ${brewster.toFixed(1)}°`, f.x(brewster) + 6, f.y(1) + 4);
 
-  const legend: [string, string][] = [["R (unpolarised)", COBALT], ["Rs", TEAL], ["Rp", MAGENTA]];
+  const legend: [string, string][] = [["R (unpolarised)", colors.cobalt], ["Rs", colors.teal], ["Rp", colors.magenta]];
   legend.forEach(([label, color], i) => {
     const lx = f.x(4);
     const ly = f.y(0.92) + i * 18;
     ctx.fillStyle = color;
     ctx.fillRect(lx, ly + 5, 14, 3);
-    ctx.fillStyle = INK;
+    ctx.fillStyle = colors.ink;
     ctx.fillText(label, lx + 20, ly);
   });
 }
