@@ -166,7 +166,7 @@
         <p>
           For every pixel of the glass, three formulas run in turn: the bezel's shape gives the surface's tilt, Snell's
           law turns that tilt into a sideways shift, and the Fresnel equations decide how much of the pixel is
-          reflection. The shader in <code>src/glass.ts</code> evaluates them per pixel; <code>src/physics.ts</code>
+          reflection. An optional step, dispersion, gives each colour its own index before Snell's law runs. The shader in <code>src/glass.ts</code> evaluates them per pixel; <code>src/physics.ts</code>
           holds the tested versions that the checks below run.
         </p>
         <ol class="formula-steps">
@@ -198,14 +198,22 @@
             <p class="used"><strong>Used for:</strong> where each rim pixel looks. It shows the backdrop
               <span class="tex" data-tex="\Delta">Δ</span> further inside the panel, which bends the grid and makes the
               edge look curved. Switch Snell's law off and the rim shows the backdrop straight through.</p>
-            <p>
-              Real glass bends blue light more than red: its index depends on wavelength. The shader runs the law once per
-              colour channel, with an index spread around <span class="tex" data-tex="n">n</span> by the Dispersion
-              control <span class="tex" data-tex="\delta = n_\text{blue} - n_\text{red}">δ = n_blue − n_red</span>:
-            </p>
+          </li>
+          <li>
+            <h3>Dispersion: the index depends on colour <span class="tag">Optional</span></h3>
             <div class="eq" data-tex="n_\text{red} = n - \tfrac{\delta}{2}, \qquad n_\text{green} = n, \qquad n_\text{blue} = n + \tfrac{\delta}{2}">n_red = n − δ/2, n_green = n, n_blue = n + δ/2</div>
+            <p>
+              Dispersion is not part of Snell's law. It is a property of the material: its index changes with the
+              wavelength of the light, and glass bends blue more than red. The shader takes an index for each colour
+              channel, spread around <span class="tex" data-tex="n">n</span> by the Dispersion control
+              <span class="tex" data-tex="\delta = n_\text{blue} - n_\text{red}">δ = n_blue − n_red</span>, and runs
+              Snell's law once for each. Real glass follows a smooth curve such as Cauchy's equation,
+              <span class="tex" data-tex="n(\lambda) = A + B/\lambda^2">n(λ) = A + B/λ²</span>; three fixed steps stand in
+              for it here.
+            </p>
             <p class="used"><strong>Used for:</strong> the coloured fringes at the rim. Blue shifts further in than red, so
-              edges seen through the bezel split into red and blue. Set Dispersion to 0 and every colour bends alike.</p>
+              edges seen through the bezel split into red and blue. Set Dispersion to 0 to skip this step: every colour then
+              bends alike. With Snell's law off, nothing bends, so the fringes go too.</p>
           </li>
           <li>
             <h3>The Fresnel equations: reflection</h3>

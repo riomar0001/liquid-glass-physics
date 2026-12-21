@@ -297,6 +297,17 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 }
 .formula-steps > li > * { grid-column: 2; }
 .formula-steps h3 { margin: 0.15rem 0 0.75rem; font-size: 1.25rem; font-weight: 500; }
+.tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  vertical-align: 0.2em;
+}
 .katex { font-size: 1.08em; }
 .eq {
   max-width: none;

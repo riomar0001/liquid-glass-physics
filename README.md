@@ -68,18 +68,23 @@ The same shift is cross-checked by tracing the ray with the vector form of the l
 
 $$\mathbf{t} = \eta\,\mathbf{i} + \left(\eta\cos\theta_i - \sqrt{k}\right)\mathbf{n}, \qquad k = 1 - \eta^2\left(1 - \cos^2\theta_i\right), \quad \eta = n_1 / n_2$$
 
-**Dispersion.** Real glass bends blue light more than red. The shader runs the law once per colour channel, with
-the index spread around $n$ by the Dispersion control $\delta = n_\text{blue} - n_\text{red}$:
-
-$$n_\text{red} = n - \tfrac{\delta}{2}, \qquad n_\text{green} = n, \qquad n_\text{blue} = n + \tfrac{\delta}{2}$$
-
-Each channel reads the backdrop at its own shift, so blue lands further in than red and edges seen through the rim
-split into coloured fringes. $\delta = 0$ turns this off.
-
 Past the critical angle $\theta_c = \arcsin(n_2 / n_1)$ (41.81° from glass at 1.5 into air) there is no refracted
 ray: total internal reflection. `snell` returns `null` there.
 
-### 3. The Fresnel equations (reflection)
+### 3. Dispersion (optional)
+
+Dispersion is not part of Snell's law. It is a property of the material: its index changes with the wavelength of
+the light, and glass bends blue more than red. Real glass follows a smooth curve such as Cauchy's equation,
+$n(\lambda) = A + B/\lambda^2$. The shader stands in for it with one index per colour channel, spread around $n$ by
+the Dispersion control $\delta = n_\text{blue} - n_\text{red}$:
+
+$$n_\text{red} = n - \tfrac{\delta}{2}, \qquad n_\text{green} = n, \qquad n_\text{blue} = n + \tfrac{\delta}{2}$$
+
+**Used for:** the coloured fringes at the rim. Snell's law runs once per channel, and each channel reads the
+backdrop at its own shift, so blue lands further in than red. $\delta = 0$ skips this step. With Snell's law off,
+nothing bends, so the fringes go too.
+
+### 4. The Fresnel equations (reflection)
 
 For a ray that meets the surface at $\theta_i$ and refracts to $\theta_t$, the reflected fractions of s- and
 p-polarised light are
@@ -91,7 +96,7 @@ On the flat top $R \approx 4\%$, so the glass looks clear. On the steep rim $R$ 
 into a bright, mirror-like line. The highlight comes from the same $R$: the rim reflects a light band at the chosen
 light angle, so the line is brightest on the edge that faces the light. Function: `fresnel`.
 
-### 4. Reference formulas used in checks and readouts
+### 5. Reference formulas used in checks and readouts
 
 | Formula | Where it is used |
 |---|---|
