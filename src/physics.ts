@@ -8,6 +8,10 @@ function requireUnit(x: number, name: string): void {
   if (!(Number.isFinite(x) && x >= 0 && x <= 1)) throw new RangeError(`${name} must be in [0, 1], got ${x}`);
 }
 
+function requirePositive(x: number, name: string): void {
+  if (!(Number.isFinite(x) && x > 0)) throw new RangeError(`${name} must be positive and finite, got ${x}`);
+}
+
 /** Refraction angle from Snell's law n1·sin θi = n2·sin θt; null on total internal reflection. */
 export function snell(thetaI: number, n1: number, n2: number): number | null {
   requireIndex(n1, "n1");
@@ -47,4 +51,54 @@ export function brewsterAngle(n1: number, n2: number): number {
   requireIndex(n1, "n1");
   requireIndex(n2, "n2");
   return Math.atan(n2 / n1);
+}
+
+/** Height profile of the bezel, 0 at the outer edge (t = 0) to 1 where it meets the flat top (t = 1). */
+export function squircle(t: number): number {
+  requireUnit(t, "t");
+  return Math.pow(1 - Math.pow(1 - t, 4), 0.25);
+}
+
+/** d/dt of squircle; infinite at t = 0, where the bezel stands vertical. */
+export function squircleSlope(t: number): number {
+  requireUnit(t, "t");
+  const u = 1 - t;
+  return (u * u * u) / Math.pow(1 - u * u * u * u, 0.75);
+}
+
+function bezelGeometry(t: number, bezel: number, thickness: number, n: number) {
+  requireUnit(t, "t");
+  requirePositive(bezel, "bezel");
+  requirePositive(thickness, "thickness");
+  requireIndex(n, "n");
+  // The model sends light from air into glass; n < 1 would make it leave a denser medium.
+  if (n < 1) throw new RangeError(`n must be ≥ 1 for air-to-glass refraction, got ${n}`);
+  return { height: squircle(t) * thickness, slope: (squircleSlope(t) * thickness) / bezel };
+}
+
+/** Lateral shift (px) of a straight-down ray entering the bezel at fraction t from its outer edge. */
+export function bezelShift(t: number, bezel: number, thickness: number, n: number): number {
+  const { height, slope } = bezelGeometry(t, bezel, thickness, n);
+  if (height === 0) return 0;
+  const incidence = Math.atan(slope);
+  const refracted = snell(incidence, 1, n);
+  if (refracted === null) throw new Error("unreachable: air-to-glass refraction cannot be totally internally reflected");
+  return height * Math.tan(incidence - refracted);
+}
+
+/** The same shift by tracing the ray with the vector form of Snell's law (GLSL refract), as an independent check. */
+export function traceShift(t: number, bezel: number, thickness: number, n: number): number {
+  const { height, slope } = bezelGeometry(t, bezel, thickness, n);
+  if (height === 0) return 0;
+  const len = Math.hypot(slope, 1);
+  const nx = -slope / len;
+  const nz = 1 / len;
+  const ix = 0;
+  const iz = -1;
+  const eta = 1 / n;
+  const cosI = -(nx * ix + nz * iz);
+  const k = 1 - eta * eta * (1 - cosI * cosI);
+  const tx = eta * ix + (eta * cosI - Math.sqrt(k)) * nx;
+  const tz = eta * iz + (eta * cosI - Math.sqrt(k)) * nz;
+  return (height * tx) / -tz;
 }

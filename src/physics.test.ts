@@ -1,4 +1,4 @@
-import { brewsterAngle, fresnel, schlick, snell } from "./physics";
+import { bezelShift, brewsterAngle, fresnel, schlick, snell, traceShift } from "./physics";
 
 const deg = (d: number) => (d * Math.PI) / 180;
 
@@ -34,6 +34,18 @@ test("schlick stays within 0.04 of exact for n = 1.5 (max 0.036 at 85°)", () =>
   }
 });
 
+test("bezelShift matches an independent ray trace", () => {
+  for (let k = 1; k < 100; k++) {
+    expect(bezelShift(k / 100, 22, 26, 1.5)).toBeCloseTo(traceShift(k / 100, 22, 26, 1.5), 9);
+  }
+});
+
+test("n = 1 bends nothing; edge is finite", () => {
+  for (let k = 0; k <= 100; k++) expect(bezelShift(k / 100, 22, 26, 1)).toBeCloseTo(0, 12);
+  expect(bezelShift(0, 22, 26, 1.5)).toBe(0);
+  for (let k = 0; k <= 100; k++) expect(Number.isFinite(bezelShift(k / 100, 22, 26, 1.5))).toBe(true);
+});
+
 test("fresnel at n = 1 reflects nothing", () => {
   expect(fresnel(Math.cos(deg(70)), 1, 1).r).toBeCloseTo(0, 12);
 });
@@ -41,4 +53,6 @@ test("fresnel at n = 1 reflects nothing", () => {
 test("out-of-range inputs are rejected", () => {
   expect(() => snell(deg(10), 0, 1.5)).toThrow(RangeError);
   expect(() => fresnel(1.5, 1, 1.5)).toThrow(RangeError);
+  expect(() => bezelShift(1.2, 22, 26, 1.5)).toThrow(RangeError);
+  expect(() => bezelShift(0.5, 22, 26, Number.NaN)).toThrow(RangeError);
 });
