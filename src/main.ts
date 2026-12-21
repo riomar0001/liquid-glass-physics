@@ -47,8 +47,8 @@ const presets = [...document.querySelectorAll<HTMLButtonElement>(".presets butto
 const state: GlassState = {
   panel: { x: 0, y: 0, w: 360, h: 200, radius: PANEL_RADIUS },
   n: 1.5,
-  thickness: 26,
-  bezel: 22,
+  thickness: 56,
+  bezel: 44,
   blur: 4,
   snell: true,
   fresnel: true,
