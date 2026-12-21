@@ -1,5 +1,7 @@
 # A Physics-Based Approach to Reproducing Apple's Liquid Glass Visual Effects Using Snell's Law and Fresnel Equations
 
+Mario *et al.*
+
 A one-page site that draws an Apple-style Liquid Glass panel from **Snell's law** and the **Fresnel equations**,
 and checks both formulas in the reader's browser. It shows that two laws of optics can produce the look Apple
 describes. It does not claim that Apple uses them: Apple has not published how Liquid Glass is rendered.
