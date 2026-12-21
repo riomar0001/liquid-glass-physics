@@ -45,6 +45,8 @@ out vec4 outColor;
 // reflects it, in proportion to its Fresnel reflectance; the far rim gets a share, as light that crossed the glass.
 const float LIGHT_BRIGHTNESS = 1.6;
 const float FAR_RIM_SHARE = 0.5;
+// What the flat top reflects: the room above the screen, which the page does not model, as a plain light grey.
+const vec3 SKY = vec3(0.93, 0.95, 0.97);
 const float TINT = 0.06;
 const float FALLBACK_HIGHLIGHT = 0.55;
 
@@ -119,8 +121,11 @@ void main() {
     vec2 lightDir = length(uLight) > 0.0 ? normalize(uLight) : vec2(-0.70710678, -0.70710678);
     float facing = dot(g, lightDir);
     float lobe = max(facing, 0.0) * max(facing, 0.0) + FAR_RIM_SHARE * max(-facing, 0.0) * max(-facing, 0.0);
-    // 1 − N.z: a flat top faces the sky, not the horizon, so it cannot reflect the band.
-    vec3 reflection = blurred(p + g * (shift + 2.0 * bezel)) + vec3(LIGHT_BRIGHTNESS * lobe * (1.0 - N.z));
+    // A surface reflects what it faces: the flat top (N.z = 1) faces the sky; the steep rim faces the horizon,
+    // where the backdrop beyond the edge and the light band are.
+    float sideways = 1.0 - N.z;
+    vec3 horizon = blurred(p + g * (shift + 2.0 * bezel)) + vec3(LIGHT_BRIGHTNESS * lobe);
+    vec3 reflection = mix(SKY, horizon, sideways);
     c = mix(c, reflection, R);
   } else {
     vec2 lightDir = vec2(-0.70710678, -0.70710678);
