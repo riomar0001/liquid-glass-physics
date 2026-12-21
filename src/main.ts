@@ -36,6 +36,7 @@ const inputs = {
   snell: byId("snell", HTMLInputElement),
   fresnel: byId("fresnel", HTMLInputElement),
   n: byId("n", HTMLInputElement),
+  dispersion: byId("dispersion", HTMLInputElement),
   thickness: byId("thickness", HTMLInputElement),
   bezel: byId("bezel", HTMLInputElement),
   blur: byId("blur", HTMLInputElement),
@@ -43,6 +44,7 @@ const inputs = {
 };
 const outputs = {
   n: byId("n-out", HTMLOutputElement),
+  dispersion: byId("dispersion-out", HTMLOutputElement),
   thickness: byId("thickness-out", HTMLOutputElement),
   bezel: byId("bezel-out", HTMLOutputElement),
   blur: byId("blur-out", HTMLOutputElement),
@@ -62,6 +64,7 @@ let shapeName: ShapeName = "rectangle";
 const state: GlassState = {
   panel: { x: 0, y: 0, ...SHAPES.rectangle },
   n: 1.5,
+  dispersion: 0.05,
   thickness: 56,
   bezel: 44,
   blur: 4,
@@ -154,12 +157,14 @@ function updateFromInputs(): void {
   state.snell = inputs.snell.checked;
   state.fresnel = inputs.fresnel.checked;
   state.n = readNumber(inputs.n);
+  state.dispersion = readNumber(inputs.dispersion);
   state.thickness = readNumber(inputs.thickness);
   state.bezel = readNumber(inputs.bezel);
   state.blur = readNumber(inputs.blur);
   if (!tiltActive) state.light = lightFromAngle(readNumber(inputs.light));
   outputs.light.value = tiltActive ? "Phone tilt" : `${readNumber(inputs.light)}°`;
   outputs.n.value = state.n.toFixed(2);
+  outputs.dispersion.value = state.dispersion.toFixed(3);
   outputs.thickness.value = `${state.thickness} px`;
   outputs.bezel.value = `${state.bezel} px`;
   outputs.blur.value = `${state.blur} px`;

@@ -2,6 +2,8 @@ export type GlassState = {
   /** Panel rectangle and corner radius, CSS px relative to the canvas. */
   panel: { x: number; y: number; w: number; h: number; radius: number };
   n: number;
+  /** n_blue − n_red: red refracts at n − dispersion/2, blue at n + dispersion/2, green at n. */
+  dispersion: number;
   /** Glass thickness and bezel width, CSS px. */
   thickness: number;
   bezel: number;
@@ -62,6 +64,7 @@ uniform float uRadius;
 uniform float uBezel;
 uniform float uThickness;
 uniform float uN;
+uniform float uDispersion;
 uniform float uDpr;
 uniform bool uSnell;
 uniform bool uFresnel;
@@ -94,6 +97,9 @@ float fresnelR(float cosI, float n1, float n2) {
   return 0.5 * (rs * rs + rp * rp);
 }
 
+// Kept at ≥ 1 so a low n with high dispersion never asks red to leave a denser medium.
+vec3 channelN() { return max(vec3(1.0), uN + uDispersion * vec3(-0.5, 0.0, 0.5)); }
+
 vec3 sampleBg(vec2 p) { return texture(uBg, clamp(p / uRes, vec2(0.0), vec2(1.0))).rgb; }
 
 // The backdrop after the two blur passes in createGlass.
@@ -118,14 +124,16 @@ void main() {
   float t = clamp(d / bezel, 1e-4, 1.0);
   float slope = d < bezel ? squircleSlope(t) * uThickness / bezel : 0.0;
 
-  float shift = 0.0;
+  vec3 shifts = vec3(0.0);
   if (uSnell && d < bezel) {
     float incidence = atan(slope);
-    float refracted = asin(sin(incidence) / uN);
-    shift = min(squircle(t) * uThickness * tan(incidence - refracted), min(halfSize.x, halfSize.y));
+    vec3 refracted = asin(sin(incidence) / channelN());
+    shifts = min(squircle(t) * uThickness * tan(incidence - refracted), vec3(min(halfSize.x, halfSize.y)));
   }
-  // A convex rim bends rays inward, so each pixel shows the backdrop from deeper inside the panel.
-  vec3 c = blurred(p - g * shift);
+  float shift = shifts.g;
+  // A convex rim bends rays inward, so each pixel shows the backdrop from deeper inside the panel; each colour
+  // bends by its own index, so blue lands deeper than red.
+  vec3 c = vec3(blurred(p - g * shifts.r).r, blurred(p - g * shifts.g).g, blurred(p - g * shifts.b).b);
   c = mix(c, vec3(1.0), TINT);
 
   if (uFresnel) {
@@ -188,9 +196,9 @@ function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram {
 }
 
 function validate(state: GlassState): void {
-  const { panel, n, thickness, bezel, blur, light, sky } = state;
-  const finite = [panel.x, panel.y, panel.w, panel.h, panel.radius, n, thickness, bezel, blur, light.x, light.y, ...sky].every(Number.isFinite);
-  if (!finite || sky.some((c) => c < 0 || c > 1) || panel.w <= 0 || panel.h <= 0 || panel.radius < 0 || n < 1 || thickness <= 0 || bezel <= 0 || blur < 0) {
+  const { panel, n, dispersion, thickness, bezel, blur, light, sky } = state;
+  const finite = [panel.x, panel.y, panel.w, panel.h, panel.radius, n, dispersion, thickness, bezel, blur, light.x, light.y, ...sky].every(Number.isFinite);
+  if (!finite || sky.some((c) => c < 0 || c > 1) || panel.w <= 0 || panel.h <= 0 || panel.radius < 0 || n < 1 || dispersion < 0 || thickness <= 0 || bezel <= 0 || blur < 0) {
     throw new RangeError(`glass: invalid state ${JSON.stringify(state)}`);
   }
 }
@@ -286,7 +294,7 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
   const loc = (name: string) => gl.getUniformLocation(program, name);
   const u = {
     res: loc("uRes"), panel: loc("uPanel"), radius: loc("uRadius"), bezel: loc("uBezel"), thickness: loc("uThickness"),
-    n: loc("uN"), bg: loc("uBg"), blurred: loc("uBlurred"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"), sky: loc("uSky"),
+    n: loc("uN"), dispersion: loc("uDispersion"), bg: loc("uBg"), blurred: loc("uBlurred"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"), sky: loc("uSky"),
   };
 
   return {
@@ -311,6 +319,7 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
       gl.uniform1f(u.bezel, state.bezel * dpr);
       gl.uniform1f(u.thickness, state.thickness * dpr);
       gl.uniform1f(u.n, state.n);
+      gl.uniform1f(u.dispersion, state.dispersion);
       gl.uniform1f(u.dpr, dpr);
       gl.uniform1i(u.snell, state.snell ? 1 : 0);
       gl.uniform1i(u.fresnel, state.fresnel ? 1 : 0);
