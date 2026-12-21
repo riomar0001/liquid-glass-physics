@@ -1,7 +1,7 @@
 import { drawBackground } from "./background";
 import { runChecks } from "./checks";
 import { createGlass, type GlassState } from "./glass";
-import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt } from "./light";
+import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt, tiltStartMode } from "./light";
 import { fresnel } from "./physics";
 import { fitShape, isShapeName, scaleShape, SHAPES, type ShapeName } from "./shape";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
@@ -234,10 +234,17 @@ function setTilt(on: boolean, status: string): void {
 
 type OrientationPermission = { requestPermission?: () => Promise<"granted" | "denied"> };
 
-/** Phones only: a fixed room light seen through a tilting screen. iOS asks for motion access on a tap. */
+/** Phones only: a fixed room light seen through a tilting screen. */
 function wireTilt(): void {
-  if (!("DeviceOrientationEvent" in window) || !window.matchMedia("(pointer: coarse)").matches) return;
+  const hasMotionEvents = "DeviceOrientationEvent" in window;
+  const mode = tiltStartMode({
+    hasMotionEvents,
+    touchScreen: window.matchMedia("(pointer: coarse)").matches,
+    needsPermission: hasMotionEvents && typeof (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission === "function",
+  });
+  if (mode === "off") return;
   tiltGroup.hidden = false;
+  if (mode === "auto") setTilt(true, "The light follows your phone's tilt. Tap the button to set it with the slider instead.");
   tiltButton.addEventListener("click", async () => {
     if (tiltActive) {
       setTilt(false, "");

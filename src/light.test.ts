@@ -1,4 +1,4 @@
-import { lightFromAngle, lightFromTilt } from "./light";
+import { lightFromAngle, lightFromTilt, tiltStartMode } from "./light";
 
 const lean = (l: { x: number; y: number }) => Math.hypot(l.x, l.y);
 
@@ -38,4 +38,17 @@ test("the light always stays on the edge, never overhead", () => {
 test("missing tilt readings are ignored", () => {
   expect(lightFromTilt(null, 10)).toBeNull();
   expect(lightFromTilt(45, Number.NaN)).toBeNull();
+});
+
+test("tilt is not offered without motion events or without a touch screen", () => {
+  expect(tiltStartMode({ hasMotionEvents: false, touchScreen: true, needsPermission: false })).toBe("off");
+  expect(tiltStartMode({ hasMotionEvents: true, touchScreen: false, needsPermission: false })).toBe("off");
+});
+
+test("tilt starts by itself where the browser needs no permission, as on Android", () => {
+  expect(tiltStartMode({ hasMotionEvents: true, touchScreen: true, needsPermission: false })).toBe("auto");
+});
+
+test("tilt waits for a tap where the browser asks permission, as on iPhone", () => {
+  expect(tiltStartMode({ hasMotionEvents: true, touchScreen: true, needsPermission: true })).toBe("button");
 });

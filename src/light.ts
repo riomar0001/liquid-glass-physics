@@ -30,3 +30,14 @@ export function lightFromTilt(beta: number | null, gamma: number | null): Light 
   if (len < 1e-9) return base;
   return { x: (EDGE * x) / len, y: (EDGE * y) / len };
 }
+
+export type TiltStartMode = "off" | "button" | "auto";
+
+/**
+ * Phones only. Where the browser asks permission (iOS Safari), it does so only from a tap, so tilt waits for one;
+ * elsewhere (Android) motion readings need no prompt and tilt starts with the page.
+ */
+export function tiltStartMode(device: { hasMotionEvents: boolean; touchScreen: boolean; needsPermission: boolean }): TiltStartMode {
+  if (!device.hasMotionEvents || !device.touchScreen) return "off";
+  return device.needsPermission ? "button" : "auto";
+}
