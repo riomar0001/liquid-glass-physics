@@ -24,17 +24,42 @@ in vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
+// One axis of a separable Gaussian blur. 65 taps span ±3σ; past 32 px of σ·3 the taps spread out, still well
+// under σ apart, so the result stays smooth.
+const BLUR_TAPS = 32;
+const BLUR = `#version 300 es
+precision highp float;
+uniform sampler2D uSrc;
+uniform vec2 uRes;
+uniform vec2 uDir;
+uniform float uSigma;
+uniform float uStride;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec3 sum = vec3(0.0);
+  float total = 0.0;
+  for (int i = -${BLUR_TAPS}; i <= ${BLUR_TAPS}; i++) {
+    float x = float(i) * uStride;
+    float w = exp(-0.5 * x * x / (uSigma * uSigma));
+    sum += texture(uSrc, uv + uDir * x / uRes).rgb * w;
+    total += w;
+  }
+  outColor = vec4(sum / total, 1.0);
+}
+`;
+
 // The same formulas as src/physics.ts (squircle bezel, Snell's law, exact Fresnel), evaluated per pixel.
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D uBg;
+uniform sampler2D uBlurred;
 uniform vec2 uRes;
 uniform vec4 uPanel;
 uniform float uRadius;
 uniform float uBezel;
 uniform float uThickness;
 uniform float uN;
-uniform float uBlur;
 uniform float uDpr;
 uniform bool uSnell;
 uniform bool uFresnel;
@@ -70,20 +95,8 @@ float fresnelR(float cosI, float n1, float n2) {
 
 vec3 sampleBg(vec2 p) { return texture(uBg, clamp(p / uRes, vec2(0.0), vec2(1.0))).rgb; }
 
-// 16-tap Gaussian over a golden-angle disc of radius 2σ.
-vec3 blurred(vec2 p) {
-  if (uBlur < 0.5) return sampleBg(p);
-  vec3 sum = vec3(0.0);
-  float total = 0.0;
-  for (int i = 0; i < 16; i++) {
-    float r = sqrt((float(i) + 0.5) / 16.0) * 2.0 * uBlur;
-    float a = float(i) * 2.39996323;
-    float w = exp(-0.5 * r * r / (uBlur * uBlur));
-    sum += sampleBg(p + r * vec2(cos(a), sin(a))) * w;
-    total += w;
-  }
-  return sum / total;
-}
+// The backdrop after the two blur passes in createGlass.
+vec3 blurred(vec2 p) { return texture(uBlurred, clamp(p / uRes, vec2(0.0), vec2(1.0))).rgb; }
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
@@ -152,12 +165,16 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string): WebG
   return shader;
 }
 
-function link(gl: WebGL2RenderingContext): WebGLProgram {
+const POSITION_SLOT = 0;
+
+function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram {
   const program = gl.createProgram();
   const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
-  const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+  const fs = compile(gl, gl.FRAGMENT_SHADER, fragment);
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
+  // Both programs share one vertex array, so the position attribute must sit in the same slot in each.
+  gl.bindAttribLocation(program, POSITION_SLOT, "aPos");
   gl.linkProgram(program);
   gl.deleteShader(vs);
   gl.deleteShader(fs);
@@ -185,8 +202,10 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
     return null;
   }
   let program: WebGLProgram;
+  let blurProgram: WebGLProgram;
   try {
-    program = link(gl);
+    program = link(gl, FRAGMENT);
+    blurProgram = link(gl, BLUR);
   } catch (err) {
     console.warn("[glass]", err);
     return null;
@@ -197,35 +216,93 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
-  const aPos = gl.getAttribLocation(program, "aPos");
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(POSITION_SLOT);
+  gl.vertexAttribPointer(POSITION_SLOT, 2, gl.FLOAT, false, 0, 0);
 
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const makeTexture = () => {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tex;
+  };
+  const texture = makeTexture();
+  const passTextures = [makeTexture(), makeTexture()] as const;
+  const framebuffers = passTextures.map((tex) => {
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return fb;
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  let size = { w: 0, h: 0 };
+  /** Blur σ in device px of the backdrop now in passTextures[1]; NaN forces a re-blur. */
+  let blurredSigma = Number.NaN;
 
   const upload = (bg: HTMLCanvasElement) => {
+    if (!(bg.width > 0 && bg.height > 0)) throw new RangeError(`glass: background has no pixels (${bg.width}×${bg.height})`);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
+    size = { w: bg.width, h: bg.height };
+    for (const tex of passTextures) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size.w, size.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    blurredSigma = Number.NaN;
   };
   upload(background);
+
+  const blurLoc = (name: string) => gl.getUniformLocation(blurProgram, name);
+  const bu = { src: blurLoc("uSrc"), res: blurLoc("uRes"), dir: blurLoc("uDir"), sigma: blurLoc("uSigma"), stride: blurLoc("uStride") };
+
+  /** Horizontal pass into passTextures[0], vertical pass into passTextures[1]. */
+  const blurBackdrop = (sigma: number) => {
+    gl.useProgram(blurProgram);
+    gl.bindVertexArray(vao);
+    gl.viewport(0, 0, size.w, size.h);
+    gl.uniform2f(bu.res, size.w, size.h);
+    gl.uniform1f(bu.sigma, sigma);
+    gl.uniform1f(bu.stride, Math.max(1, (3 * sigma) / BLUR_TAPS));
+    gl.uniform1i(bu.src, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    const passes: [WebGLTexture, WebGLFramebuffer | null, [number, number]][] = [
+      [texture, framebuffers[0] ?? null, [1, 0]],
+      [passTextures[0], framebuffers[1] ?? null, [0, 1]],
+    ];
+    for (const [src, target, [dx, dy]] of passes) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.bindTexture(gl.TEXTURE_2D, src);
+      gl.uniform2f(bu.dir, dx, dy);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    blurredSigma = sigma;
+  };
 
   const loc = (name: string) => gl.getUniformLocation(program, name);
   const u = {
     res: loc("uRes"), panel: loc("uPanel"), radius: loc("uRadius"), bezel: loc("uBezel"), thickness: loc("uThickness"),
-    n: loc("uN"), blur: loc("uBlur"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"),
+    n: loc("uN"), bg: loc("uBg"), blurred: loc("uBlurred"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"),
   };
 
   return {
     render(state) {
       validate(state);
       const dpr = canvas.width / Math.max(1, canvas.clientWidth);
+      const sigma = state.blur * dpr;
+      const sharp = sigma < 0.5;
+      if (!sharp && sigma !== blurredSigma) blurBackdrop(sigma);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(program);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, sharp ? texture : passTextures[1]);
+      gl.uniform1i(u.bg, 0);
+      gl.uniform1i(u.blurred, 1);
       gl.bindVertexArray(vao);
       gl.uniform2f(u.res, canvas.width, canvas.height);
       gl.uniform4f(u.panel, state.panel.x * dpr, state.panel.y * dpr, state.panel.w * dpr, state.panel.h * dpr);
@@ -233,7 +310,6 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
       gl.uniform1f(u.bezel, state.bezel * dpr);
       gl.uniform1f(u.thickness, state.thickness * dpr);
       gl.uniform1f(u.n, state.n);
-      gl.uniform1f(u.blur, state.blur * dpr);
       gl.uniform1f(u.dpr, dpr);
       gl.uniform1i(u.snell, state.snell ? 1 : 0);
       gl.uniform1i(u.fresnel, state.fresnel ? 1 : 0);
@@ -243,6 +319,9 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
     setBackground: upload,
     dispose() {
       gl.deleteTexture(texture);
+      for (const tex of passTextures) gl.deleteTexture(tex);
+      for (const fb of framebuffers) gl.deleteFramebuffer(fb);
+      gl.deleteProgram(blurProgram);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
