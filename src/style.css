@@ -250,6 +250,8 @@ td.num { font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabu
 .limits ul { margin: 0 0 1rem; padding-left: 1.25rem; }
 .limits li + li { margin-top: 0.35rem; }
 
+.credits p { color: var(--ink-soft); }
+
 @media (max-width: 1024px) {
   .workbench { grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.5rem; }
 }
