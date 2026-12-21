@@ -41,9 +41,10 @@ uniform bool uFresnel;
 uniform vec2 uLight;
 out vec4 outColor;
 
-const float LIGHT_INTENSITY = 6.0;
-// The light skims the glass at about 6° (0.15 over a lean of √2), so its highlight lands on the steep rim.
-const float LIGHT_HEIGHT = 0.15;
+// The light is a bright band on the horizon at the chosen angle. The rim faces the horizon, so only the rim
+// reflects it, in proportion to its Fresnel reflectance; the far rim gets a share, as light that crossed the glass.
+const float LIGHT_BRIGHTNESS = 1.6;
+const float FAR_RIM_SHARE = 0.5;
 const float TINT = 0.06;
 const float FALLBACK_HIGHLIGHT = 0.55;
 
@@ -115,12 +116,12 @@ void main() {
     vec3 N = normalize(vec3(g * slope, 1.0));
     vec3 V = vec3(0.0, 0.0, 1.0);
     float R = fresnelR(clamp(dot(N, V), 0.0, 1.0), 1.0, uN);
-    vec3 reflection = mix(blurred(p + g * (shift + 2.0 * bezel)), vec3(1.0), 0.5);
+    vec2 lightDir = length(uLight) > 0.0 ? normalize(uLight) : vec2(-0.70710678, -0.70710678);
+    float facing = dot(g, lightDir);
+    float lobe = max(facing, 0.0) * max(facing, 0.0) + FAR_RIM_SHARE * max(-facing, 0.0) * max(-facing, 0.0);
+    // 1 − N.z: a flat top faces the sky, not the horizon, so it cannot reflect the band.
+    vec3 reflection = blurred(p + g * (shift + 2.0 * bezel)) + vec3(LIGHT_BRIGHTNESS * lobe * (1.0 - N.z));
     c = mix(c, reflection, R);
-    vec3 L = normalize(vec3(uLight.x, uLight.y, LIGHT_HEIGHT));
-    vec3 H = normalize(L + V);
-    float spec = pow(max(dot(N, H), 0.0), 60.0) * fresnelR(clamp(dot(L, H), 0.0, 1.0), 1.0, uN);
-    c += vec3(spec * LIGHT_INTENSITY);
   } else {
     vec2 lightDir = vec2(-0.70710678, -0.70710678);
     float facing = abs(dot(g, lightDir));

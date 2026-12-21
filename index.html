@@ -128,7 +128,7 @@
             <tbody>
               <tr><td>"refracts its surroundings"</td><td>Snell's law at the curved bezel</td><td>Switch Snell's law off: the rim stops bending the grid.</td></tr>
               <tr><td>"reflects … its surroundings"</td><td>Fresnel reflectance, rising toward grazing angles</td><td>Switch the Fresnel equations off: the physical reflection is replaced by a thin hand-drawn rim line, for comparison.</td></tr>
-              <tr><td>"specular highlights"</td><td>Fresnel reflectance at the half-vector; the highlight's shape is an empirical Blinn-Phong lobe</td><td>Turn the light angle, or tilt your phone: the highlight slides along the rim.</td></tr>
+              <tr><td>"specular highlights"</td><td>Fresnel reflectance of the rim, which passes 20% only in its outermost pixels, reflecting a light at the chosen angle</td><td>Turn the light angle, or tilt your phone: the bright line slides along the rim, with a weaker one on the far side.</td></tr>
               <tr><td>"behaves like glass in the real world"</td><td>Refractive index of crown glass, n ≈ 1.52</td><td>Pick Air 1.00: the panel stops bending and reflecting.</td></tr>
             </tbody>
           </table>
@@ -142,9 +142,12 @@
           <li>The frosting blur and a 6% white tint.</li>
           <li>
             The reflected scene. The page has no world above the glass, so the rim reflects the backdrop just beyond its
-            edge, lifted halfway toward white.
+            edge.
           </li>
-          <li>The highlight's shape (a Blinn-Phong lobe, exponent 60), the light's strength (6×), and its height: it skims the glass at about 6° so the highlight sits on the rim.</li>
+          <li>
+            The light: a bright band on the horizon at the light angle, 1.6× white. The edge facing it reflects it fully;
+            the far edge reflects half, standing in for light that crossed the glass.
+          </li>
           <li>The thin rim line shown when the Fresnel equations are off.</li>
         </ul>
         <p>
