@@ -3,7 +3,7 @@ import { runChecks } from "./checks";
 import { createGlass, type GlassState } from "./glass";
 import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt } from "./light";
 import { fresnel } from "./physics";
-import { fitShape, isShapeName, SHAPES, type ShapeName } from "./shape";
+import { fitShape, isShapeName, scaleShape, SHAPES, type ShapeName } from "./shape";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
 
 const KEY_STEP = 8;
@@ -27,6 +27,8 @@ const stage = byId("stage", HTMLElement);
 const canvas = byId("glass", HTMLCanvasElement);
 const panelEl = byId("panel", HTMLDivElement);
 const message = byId("stage-message", HTMLParagraphElement);
+const sizeInput = byId("size", HTMLInputElement);
+const sizeOut = byId("size-out", HTMLOutputElement);
 const inputs = {
   snell: byId("snell", HTMLInputElement),
   fresnel: byId("fresnel", HTMLInputElement),
@@ -89,7 +91,8 @@ function renderChecks(): void {
 function clampPanel(): void {
   const w = stage.clientWidth;
   const h = stage.clientHeight;
-  const fit = fitShape(SHAPES[shapeName], Math.max(1, w - 32), Math.max(1, h - 32));
+  const sized = scaleShape(SHAPES[shapeName], readNumber(sizeInput) / 100);
+  const fit = fitShape(sized, Math.max(1, w - 32), Math.max(1, h - 32));
   state.panel.w = fit.w;
   state.panel.h = fit.h;
   state.panel.radius = fit.radius;
@@ -97,13 +100,14 @@ function clampPanel(): void {
   state.panel.y = Math.min(Math.max(0, state.panel.y), Math.max(0, h - state.panel.h));
 }
 
-/** Applies the chosen shape, keeping the glass centred where it was. */
+/** Applies the chosen shape and size, keeping the glass centred where it was. */
 function reshape(): void {
   const cx = state.panel.x + state.panel.w / 2;
   const cy = state.panel.y + state.panel.h / 2;
   const checked = shapeRadios.find((r) => r.checked);
   if (!checked || !isShapeName(checked.value)) throw new Error(`main: no known shape selected (${checked?.value})`);
   shapeName = checked.value;
+  sizeOut.value = `${readNumber(sizeInput)}%`;
   clampPanel();
   state.panel.x = cx - state.panel.w / 2;
   state.panel.y = cy - state.panel.h / 2;
@@ -277,6 +281,7 @@ async function start(): Promise<void> {
     });
   }
   for (const radio of shapeRadios) radio.addEventListener("change", reshape);
+  sizeInput.addEventListener("input", reshape);
   wireDrag();
   wireTilt();
   new ResizeObserver(() => {
