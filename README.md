@@ -101,6 +101,14 @@ page lists them too:
 - The light: a band on the horizon at 1.6× white; the far edge reflects half of it.
 - The thin rim line drawn when the Fresnel equations are switched off, for comparison.
 
+## Conclusion
+
+Snell's law and the Fresnel equations are enough to produce each optical feature Apple names: the bend at the edge,
+a clear top that reflects about 4%, and a bright rim that faces the light. The blur, tint, reflected scene and light
+band remain design choices. The model refracts once, at the top surface, and has no dispersion. Because Apple has
+not published its method, this shows the laws can produce the effect, not that Apple uses them. Next steps: compare
+against screenshots of Apple's devices, add dispersion, and trace the refraction at the back surface.
+
 ## Credits
 
 The idea of computing the refraction with Snell's law over a squircle-shaped bezel comes from
