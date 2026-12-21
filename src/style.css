@@ -230,6 +230,46 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .paper { margin-top: 4rem; max-width: 64rem; }
 .paper section + section { margin-top: 3.5rem; }
 
+.formulas code { font-size: 0.9em; }
+.formula-steps { list-style: none; margin: 1.75rem 0; padding: 0; display: grid; gap: 2rem; counter-reset: step; }
+.formula-steps > li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+}
+/* The steps are a real sequence: each formula feeds the next, per pixel. */
+.formula-steps > li::before {
+  content: counter(step);
+  grid-row: 1 / span 10;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.formula-steps > li > * { grid-column: 2; }
+.formula-steps h3 { margin: 0.15rem 0 0.75rem; font-size: 1.25rem; font-weight: 500; }
+.eq {
+  max-width: none;
+  margin: 0.25rem 0 1rem;
+  padding: 0.6rem 1rem;
+  font-size: 1.25rem;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.eq + .eq { margin-top: -0.5rem; }
+.used { color: var(--ink-soft); }
+.used strong { color: var(--ink); font-weight: 600; }
+
 .figure-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; }
 figure { margin: 0; }
 figure canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
