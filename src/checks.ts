@@ -1,4 +1,4 @@
-import { bezelShift, brewsterAngle, fresnel, schlick, snell, traceShift } from "./physics";
+import { bezelShift, brewsterAngle, fresnel, schlick, snell, traceShift, transmittance } from "./physics";
 
 export type Check = { name: string; formula: string; expected: string; actual: string; pass: boolean };
 
@@ -28,13 +28,14 @@ export function runChecks(): Check[] {
   const brewster = brewsterAngle(1, N);
   const rpAtBrewster = fresnel(Math.cos(brewster), 1, N).rp;
   const grazing = fresnel(1e-6, 1, N).r;
-  const energyError = maxOver(89, (a) => {
-    const f = fresnel(Math.cos(deg(a)), 1, N);
-    return Math.abs(f.r + f.t - 1);
+  const energyError = maxOver(90, (a) => {
+    const c = Math.max(0, Math.cos(deg(a)));
+    return Math.abs(fresnel(c, 1, N).r + transmittance(c, 1, N) - 1);
   });
   const schlickError = maxOver(89, (a) => Math.abs(schlick(Math.cos(deg(a)), 1, N) - fresnel(Math.cos(deg(a)), 1, N).r));
   const traceError = maxOver(100, (k) => Math.abs(bezelShift(k / 100, BEZEL, THICKNESS, N) - traceShift(k / 100, BEZEL, THICKNESS, N)));
   const unitShift = maxOver(100, (k) => Math.abs(bezelShift(k / 100, BEZEL, THICKNESS, 1)));
+  const unitReflect = maxOver(90, (a) => fresnel(Math.max(0, Math.cos(deg(a))), 1, 1).r);
 
   return [
     {
@@ -73,8 +74,8 @@ export function runChecks(): Check[] {
       pass: grazing > 0.999,
     },
     {
-      name: "Energy is conserved",
-      formula: "R + T = 1",
+      name: "Energy is conserved: reflected and transmitted parts, computed apart, sum to 1",
+      formula: "R + T = 1, T from ts and tp",
       expected: `error < ${sci(TIGHT)}`,
       actual: `max error ${sci(energyError)}`,
       pass: energyError < TIGHT,
@@ -94,11 +95,11 @@ export function runChecks(): Check[] {
       pass: traceError < TIGHT,
     },
     {
-      name: "With n = 1 the glass bends nothing",
-      formula: "n₁ = n₂ ⇒ θt = θi",
-      expected: "shift 0 px",
-      actual: `max shift ${sci(unitShift)} px`,
-      pass: unitShift < TIGHT,
+      name: "With n = 1 the glass bends and reflects nothing, even at grazing angles",
+      formula: "n₁ = n₂ ⇒ θt = θi, R = 0",
+      expected: "shift 0 px, R 0",
+      actual: `max shift ${sci(unitShift)} px, max R ${sci(unitReflect)}`,
+      pass: unitShift < TIGHT && unitReflect < TIGHT,
     },
   ];
 }

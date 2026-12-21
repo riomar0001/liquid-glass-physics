@@ -9,7 +9,7 @@ export type GlassState = {
   blur: number;
   snell: boolean;
   fresnel: boolean;
-  /** Direction from the panel centre toward the light, in panel halfSize-sizes (y down). */
+  /** Direction from the panel centre toward the light, in panel half-sizes (y down). */
   light: { x: number; y: number };
 };
 
@@ -54,6 +54,7 @@ float squircle(float t) { return pow(1.0 - pow(1.0 - t, 4.0), 0.25); }
 float squircleSlope(float t) { float u = 1.0 - t; return u * u * u / pow(1.0 - u * u * u * u, 0.75); }
 
 float fresnelR(float cosI, float n1, float n2) {
+  if (n1 == n2) return 0.0;
   float sinT = n1 / n2 * sqrt(max(0.0, 1.0 - cosI * cosI));
   if (sinT >= 1.0) return 1.0;
   float cosT = sqrt(1.0 - sinT * sinT);

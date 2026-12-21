@@ -23,18 +23,42 @@ export function snell(thetaI: number, n1: number, n2: number): number | null {
   return sinT > 1 ? null : Math.asin(sinT);
 }
 
-/** Exact Fresnel reflectance for s- and p-polarised light; r is the unpolarised mean, t = 1 − r. */
+/** cos θt, or null on total internal reflection; equal indices are no interface, so the ray passes straight. */
+function transmittedCos(cosI: number, n1: number, n2: number): number | null {
+  if (n1 === n2) return cosI;
+  const sinT = (n1 / n2) * Math.sqrt(1 - cosI * cosI);
+  return sinT >= 1 ? null : Math.sqrt(1 - sinT * sinT);
+}
+
+/** Exact Fresnel reflectance for s- and p-polarised light; r is the unpolarised mean, t its transmittance. */
 export function fresnel(cosI: number, n1: number, n2: number): FresnelTerms {
   requireUnit(cosI, "cosI");
   requireIndex(n1, "n1");
   requireIndex(n2, "n2");
-  const sinT = (n1 / n2) * Math.sqrt(1 - cosI * cosI);
-  if (sinT >= 1) return { rs: 1, rp: 1, r: 1, t: 0 };
-  const cosT = Math.sqrt(1 - sinT * sinT);
+  if (n1 === n2) return { rs: 0, rp: 0, r: 0, t: 1 };
+  const cosT = transmittedCos(cosI, n1, n2);
+  if (cosT === null) return { rs: 1, rp: 1, r: 1, t: 0 };
   const rs = ((n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT)) ** 2;
   const rp = ((n1 * cosT - n2 * cosI) / (n1 * cosT + n2 * cosI)) ** 2;
-  const r = (rs + rp) / 2;
-  return { rs, rp, r, t: 1 - r };
+  return { rs, rp, r: (rs + rp) / 2, t: transmittance(cosI, n1, n2) };
+}
+
+/**
+ * Unpolarised transmittance from the Fresnel transmission amplitudes ts, tp, scaled by the beam's change in
+ * width and speed (n2 cos θt / n1 cos θi). Computed apart from R so that R + T = 1 is a real check.
+ */
+export function transmittance(cosI: number, n1: number, n2: number): number {
+  requireUnit(cosI, "cosI");
+  requireIndex(n1, "n1");
+  requireIndex(n2, "n2");
+  if (n1 === n2) return 1;
+  const cosT = transmittedCos(cosI, n1, n2);
+  if (cosT === null) return 0;
+  // (n2 cos θt / n1 cos θi) · t², with t = 2 n1 cos θi / denominator; written without dividing by cos θi.
+  const k = 4 * n1 * n2 * cosI * cosT;
+  const ts = k / (n1 * cosI + n2 * cosT) ** 2;
+  const tp = k / (n1 * cosT + n2 * cosI) ** 2;
+  return (ts + tp) / 2;
 }
 
 /** Schlick's approximation. shortcut: ignores total internal reflection, so only meaningful for n1 ≤ n2. */

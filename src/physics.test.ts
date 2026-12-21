@@ -1,4 +1,4 @@
-import { bezelShift, brewsterAngle, fresnel, schlick, snell, traceShift } from "./physics";
+import { bezelShift, brewsterAngle, fresnel, schlick, snell, traceShift, transmittance } from "./physics";
 
 const deg = (d: number) => (d * Math.PI) / 180;
 
@@ -55,4 +55,17 @@ test("out-of-range inputs are rejected", () => {
   expect(() => fresnel(1.5, 1, 1.5)).toThrow(RangeError);
   expect(() => bezelShift(1.2, 22, 26, 1.5)).toThrow(RangeError);
   expect(() => bezelShift(0.5, 22, 26, Number.NaN)).toThrow(RangeError);
+});
+
+test("equal indices form no interface, even at grazing incidence", () => {
+  expect(fresnel(0, 1, 1)).toMatchObject({ rs: 0, rp: 0, r: 0, t: 1 });
+  expect(fresnel(0, 1.5, 1.5).r).toBe(0);
+});
+
+test("transmittance from the Fresnel amplitudes conserves energy with R", () => {
+  for (let a = 0; a <= 90; a += 3) {
+    const c = Math.cos(deg(a));
+    expect(fresnel(c, 1, 1.5).r + transmittance(c, 1, 1.5)).toBeCloseTo(1, 12);
+  }
+  expect(transmittance(Math.cos(deg(60)), 1.5, 1)).toBe(0);
 });
