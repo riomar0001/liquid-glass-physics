@@ -16,6 +16,9 @@ computed from Snell's law, in Chromium only and without the Fresnel equations. T
 and the Fresnel equations together are enough to reproduce the features Apple names, and evaluates both per pixel in
 WebGL2.
 
+One more feature is not in Apple's description but shows on its devices: coloured fringes where the glass's edge
+crosses bright detail. The page reproduces it with dispersion, an index that depends on colour (formula 3).
+
 ## Run it
 
 ```sh
@@ -71,7 +74,7 @@ $$\mathbf{t} = \eta\,\mathbf{i} + \left(\eta\cos\theta_i - \sqrt{k}\right)\mathb
 Past the critical angle $\theta_c = \arcsin(n_2 / n_1)$ (41.81° from glass at 1.5 into air) there is no refracted
 ray: total internal reflection. `snell` returns `null` there.
 
-### 3. Dispersion (optional)
+### 3. Dispersion
 
 Dispersion is not part of Snell's law. It is a property of the material: its index changes with the wavelength of
 the light, and glass bends blue more than red. Real glass follows a smooth curve such as Cauchy's equation,

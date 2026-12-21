@@ -200,7 +200,7 @@
               edge look curved. Switch Snell's law off and the rim shows the backdrop straight through.</p>
           </li>
           <li>
-            <h3>Dispersion: the index depends on colour <span class="tag">Optional</span></h3>
+            <h3>Dispersion: the index depends on colour</h3>
             <div class="eq" data-tex="n_\text{red} = n - \tfrac{\delta}{2}, \qquad n_\text{green} = n, \qquad n_\text{blue} = n + \tfrac{\delta}{2}">n_red = n − δ/2, n_green = n, n_blue = n + δ/2</div>
             <p>
               Dispersion is not part of Snell's law. It is a property of the material: its index changes with the
@@ -282,18 +282,20 @@
         <h2>Apple's description, matched to physics</h2>
         <p>
           Apple's <a href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/">press release</a>
-          describes Liquid Glass in optical terms. Each feature it names maps to a formula on this page.
+          describes Liquid Glass in optical terms. Each feature it names maps to a formula on this page. The last row is
+          not in the press release: it is a feature you can see on Apple's devices.
         </p>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th scope="col">Apple's words</th><th scope="col">Physics</th><th scope="col">See it here</th></tr>
+              <tr><th scope="col">What Apple says or shows</th><th scope="col">Physics</th><th scope="col">See it here</th></tr>
             </thead>
             <tbody>
               <tr><td>"refracts its surroundings"</td><td>Snell's law at the curved bezel</td><td>Switch Snell's law off: the rim stops bending the grid.</td></tr>
               <tr><td>"reflects … its surroundings"</td><td>Fresnel reflectance, rising toward grazing angles</td><td>Switch the Fresnel equations off: the physical reflection is replaced by a thin hand-drawn rim line, for comparison.</td></tr>
               <tr><td>"specular highlights"</td><td>Fresnel reflectance of the rim, which passes 20% only in its outermost pixels, reflecting a light at the chosen angle</td><td>Turn the light angle, or tilt your phone: the bright line slides along the rim, with a weaker one on the far side.</td></tr>
               <tr><td>"behaves like glass in the real world"</td><td>Refractive index of crown glass, n ≈ 1.52</td><td>Pick Air 1.00: the panel stops bending and reflecting.</td></tr>
+              <tr><td>Not in the release: coloured fringes at the edge of the glass, visible on Apple's devices</td><td>Dispersion: each colour refracts at its own index, so red and blue bend apart at the bezel</td><td>Drag the Dispersion slider up: the rim splits edges into red and blue. Set it to 0 and the fringes go.</td></tr>
             </tbody>
           </table>
         </div>
