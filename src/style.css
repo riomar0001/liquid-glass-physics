@@ -45,6 +45,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .intro { margin-bottom: 1.75rem; }
 .intro p { margin-top: 0.75rem; color: var(--ink-soft); }
 .intro .byline { margin-top: 0.6rem; color: var(--ink); font-size: 1.125rem; }
+.intro .source { margin-top: 0.15rem; font-family: var(--sans); font-size: 0.9375rem; }
 
 /* Workbench: the glass stays in view while every control changes it. */
 .workbench {
