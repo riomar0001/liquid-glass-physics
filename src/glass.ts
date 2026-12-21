@@ -5,7 +5,7 @@ export type GlassState = {
   /** Glass thickness and bezel width, CSS px. */
   thickness: number;
   bezel: number;
-  /** Gaussian blur σ of what is seen through the glass, CSS px. */
+  /** Gaussian blur σ of what is seen through the glass, CSS px; a design choice, not part of either law. */
   blur: number;
   snell: boolean;
   fresnel: boolean;
