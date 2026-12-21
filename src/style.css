@@ -116,6 +116,24 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .presets button:hover { border-color: var(--ink-soft); }
 .presets button[aria-pressed="true"] { border-color: var(--cobalt); color: var(--cobalt); background: #e6edfb; }
 
+section + section { margin-top: 3.5rem; }
+
+.figure-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; }
+figure { margin: 0; }
+figure canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
+figcaption { margin-top: 0.6rem; font-size: 0.95rem; color: var(--ink-soft); max-width: 60ch; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.975rem; }
+th { text-align: left; font-weight: 600; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+td { padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.formula { font-style: italic; white-space: nowrap; }
+td.num { font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.status { font-family: var(--sans); font-weight: 600; white-space: nowrap; }
+.status.pass { color: var(--pass); }
+.status.fail { color: var(--fail); }
+.status::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; margin-right: 0.45rem; }
+
 @media (max-width: 720px) {
   main { padding-top: 2rem; }
   .controls { grid-template-columns: 1fr; gap: 1.5rem; }

@@ -67,6 +67,39 @@
           </div>
         </div>
       </section>
+
+      <section class="figures">
+        <h2>What the formulas predict</h2>
+        <div class="figure-row">
+          <figure>
+            <canvas id="shift-plot" width="520" height="300" role="img" aria-label="Lateral shift across the bezel"></canvas>
+            <figcaption>
+              Lateral shift of a vertical ray across the bezel, from h·tan(θi − θt). The steep outer edge bends light
+              the most, which is what makes the rim look curved.
+            </figcaption>
+          </figure>
+          <figure>
+            <canvas id="fresnel-plot" width="520" height="300" role="img" aria-label="Reflectance against angle of incidence"></canvas>
+            <figcaption>
+              Reflectance against angle of incidence for the current n. The flat top reflects about 4%; the steep rim
+              approaches 100%, which is why the edge glows.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="checks">
+        <h2>Formula checks, run in your browser</h2>
+        <p>Each row evaluates the same code that drives the panel and compares it with the textbook value.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Check</th><th scope="col">Formula</th><th scope="col">Expected</th><th scope="col">Result</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody id="checks-body"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

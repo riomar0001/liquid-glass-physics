@@ -1,6 +1,8 @@
 import { drawBackground } from "./background";
+import { runChecks } from "./checks";
 import { createGlass, type GlassState } from "./glass";
 import { fresnel } from "./physics";
+import { drawFresnelPlot, drawShiftPlot } from "./plots";
 
 const KEY_STEP = 8;
 const KEY_STEP_LARGE = 32;
@@ -38,6 +40,8 @@ const outputs = {
 };
 const readoutN = byId("readout-n", HTMLSpanElement);
 const readoutR = byId("readout-r", HTMLSpanElement);
+const shiftPlot = byId("shift-plot", HTMLCanvasElement);
+const fresnelPlot = byId("fresnel-plot", HTMLCanvasElement);
 const presets = [...document.querySelectorAll<HTMLButtonElement>(".presets button")];
 
 const state: GlassState = {
@@ -50,6 +54,27 @@ const state: GlassState = {
   fresnel: true,
   light: { x: -1, y: -1 },
 };
+
+function renderChecks(): void {
+  const body = byId("checks-body", HTMLTableSectionElement);
+  body.replaceChildren(
+    ...runChecks().map((c) => {
+      const row = document.createElement("tr");
+      const cells: [string, string][] = [[c.name, ""], [c.formula, "formula"], [c.expected, "num"], [c.actual, "num"]];
+      for (const [text, cls] of cells) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        if (cls) td.className = cls;
+        row.append(td);
+      }
+      const status = document.createElement("td");
+      status.className = `status ${c.pass ? "pass" : "fail"}`;
+      status.textContent = c.pass ? "Pass" : "Fail";
+      row.append(status);
+      return row;
+    }),
+  );
+}
 
 function clampPanel(): void {
   const w = stage.clientWidth;
@@ -105,6 +130,8 @@ function updateFromInputs(): void {
   readoutN.textContent = `n = ${state.n.toFixed(2)}`;
   readoutR.textContent = `R₀ = ${(fresnel(1, 1, state.n).r * 100).toFixed(1)}%`;
   for (const b of presets) b.setAttribute("aria-pressed", String(Number(b.dataset.n) === state.n));
+  drawShiftPlot(shiftPlot, state.bezel, state.thickness, state.n);
+  drawFresnelPlot(fresnelPlot, state.n);
   scheduleRender();
 }
 
@@ -156,6 +183,7 @@ function wireLight(): void {
 }
 
 async function start(): Promise<void> {
+  renderChecks();
   // The background sets formulas in STIX Two; drawing before it loads would bake in the fallback face.
   await document.fonts.ready;
   resize();
@@ -177,7 +205,11 @@ async function start(): Promise<void> {
   }
   wireDrag();
   wireLight();
-  new ResizeObserver(resize).observe(stage);
+  new ResizeObserver(() => {
+    resize();
+    drawShiftPlot(shiftPlot, state.bezel, state.thickness, state.n);
+    drawFresnelPlot(fresnelPlot, state.n);
+  }).observe(stage);
   updateFromInputs();
 }
 
