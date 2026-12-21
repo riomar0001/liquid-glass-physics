@@ -3,11 +3,11 @@ import { runChecks } from "./checks";
 import { createGlass, type GlassState } from "./glass";
 import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt } from "./light";
 import { fresnel } from "./physics";
+import { fitShape, isShapeName, SHAPES, type ShapeName } from "./shape";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
 
 const KEY_STEP = 8;
 const KEY_STEP_LARGE = 32;
-const PANEL_RADIUS = 44;
 /** How long to wait for a first motion reading before telling the reader the device sends none. */
 const TILT_TIMEOUT_MS = 1500;
 
@@ -51,9 +51,11 @@ const readoutR = byId("readout-r", HTMLSpanElement);
 const shiftPlot = byId("shift-plot", HTMLCanvasElement);
 const fresnelPlot = byId("fresnel-plot", HTMLCanvasElement);
 const presets = [...document.querySelectorAll<HTMLButtonElement>(".presets button")];
+const shapeRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="shape"]')];
+let shapeName: ShapeName = "rectangle";
 
 const state: GlassState = {
-  panel: { x: 0, y: 0, w: 360, h: 200, radius: PANEL_RADIUS },
+  panel: { x: 0, y: 0, ...SHAPES.rectangle },
   n: 1.5,
   thickness: 56,
   bezel: 44,
@@ -87,10 +89,23 @@ function renderChecks(): void {
 function clampPanel(): void {
   const w = stage.clientWidth;
   const h = stage.clientHeight;
-  state.panel.w = Math.min(360, Math.max(160, w - 32));
-  state.panel.h = Math.min(200, Math.max(120, h - 32));
+  const fit = fitShape(SHAPES[shapeName], Math.max(1, w - 32), Math.max(1, h - 32));
+  state.panel.w = fit.w;
+  state.panel.h = fit.h;
+  state.panel.radius = fit.radius;
   state.panel.x = Math.min(Math.max(0, state.panel.x), Math.max(0, w - state.panel.w));
   state.panel.y = Math.min(Math.max(0, state.panel.y), Math.max(0, h - state.panel.h));
+}
+
+function setShape(name: ShapeName): void {
+  const cx = state.panel.x + state.panel.w / 2;
+  const cy = state.panel.y + state.panel.h / 2;
+  shapeName = name;
+  clampPanel();
+  state.panel.x = cx - state.panel.w / 2;
+  state.panel.y = cy - state.panel.h / 2;
+  clampPanel();
+  scheduleRender();
 }
 
 function placePanelEl(): void {
@@ -256,6 +271,12 @@ async function start(): Promise<void> {
     b.addEventListener("click", () => {
       inputs.n.value = b.dataset.n ?? inputs.n.value;
       updateFromInputs();
+    });
+  }
+  for (const radio of shapeRadios) {
+    radio.addEventListener("change", () => {
+      if (!isShapeName(radio.value)) throw new Error(`main: unknown shape "${radio.value}"`);
+      setShape(radio.value);
     });
   }
   wireDrag();

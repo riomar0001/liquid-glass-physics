@@ -33,11 +33,20 @@
       </section>
 
       <section class="controls" aria-label="Controls">
-        <fieldset class="laws">
-          <legend>Laws</legend>
-          <label><input type="checkbox" id="snell" checked /> Snell's law <span class="hint">refraction at the rim</span></label>
-          <label><input type="checkbox" id="fresnel" checked /> Fresnel equations <span class="hint">reflection and highlight</span></label>
-        </fieldset>
+        <div class="choices">
+          <fieldset class="laws">
+            <legend>Laws</legend>
+            <label><input type="checkbox" id="snell" checked /> Snell's law <span class="hint">refraction at the rim</span></label>
+            <label><input type="checkbox" id="fresnel" checked /> Fresnel equations <span class="hint">reflection and highlight</span></label>
+          </fieldset>
+          <fieldset class="laws shapes">
+            <legend>Shape</legend>
+            <label><input type="radio" name="shape" value="rectangle" checked /> Rounded rectangle <span class="hint">panels and sheets</span></label>
+            <label><input type="radio" name="shape" value="capsule" /> Capsule <span class="hint">tab bars and buttons</span></label>
+            <label><input type="radio" name="shape" value="circle" /> Circle <span class="hint">round controls</span></label>
+            <label><input type="radio" name="shape" value="square" /> Rounded square <span class="hint">app icons</span></label>
+          </fieldset>
+        </div>
 
         <div class="sliders">
           <div class="slider">
