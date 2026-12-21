@@ -134,6 +134,8 @@ td.num { font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabu
 .status.fail { color: var(--fail); }
 .status::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; margin-right: 0.45rem; }
 
+.limits p { color: var(--ink-soft); }
+
 @media (max-width: 720px) {
   main { padding-top: 2rem; }
   .controls { grid-template-columns: 1fr; gap: 1.5rem; }

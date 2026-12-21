@@ -100,6 +100,36 @@
           </table>
         </div>
       </section>
+
+      <section class="mapping">
+        <h2>Apple's description, matched to physics</h2>
+        <p>
+          Apple's <a href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/">press release</a>
+          describes Liquid Glass in optical terms. Each feature it names maps to a formula on this page.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Apple's words</th><th scope="col">Physics</th><th scope="col">See it here</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>"refracts its surroundings"</td><td>Snell's law at the curved bezel</td><td>Switch Snell's law off: the rim stops bending the grid.</td></tr>
+              <tr><td>"reflects … its surroundings"</td><td>Fresnel reflectance, rising toward grazing angles</td><td>Switch the Fresnel equations off: the bright edge disappears.</td></tr>
+              <tr><td>"specular highlights"</td><td>Light reflected at the half-vector, weighted by Fresnel</td><td>Move the pointer over the stage: the highlight follows the light.</td></tr>
+              <tr><td>"behaves like glass in the real world"</td><td>Refractive index of crown glass, n ≈ 1.52</td><td>Pick Air 1.00: the panel stops bending and reflecting.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="limits">
+        <h2>What this does not show</h2>
+        <p>
+          The frosting blur and a 6% white tint are design choices, not physics. Apple has not published how Liquid Glass
+          is rendered, so this page shows that two laws of optics can produce the features Apple describes, not that
+          Apple uses them.
+        </p>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
