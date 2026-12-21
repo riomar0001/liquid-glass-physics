@@ -173,7 +173,8 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 .presets button,
-.tilt button {
+.tilt button,
+.reset {
   font: inherit;
   font-size: 0.875rem;
   min-height: 2.5rem;
@@ -185,7 +186,8 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   cursor: pointer;
 }
 .presets button:hover,
-.tilt button:hover { border-color: var(--ink-soft); }
+.tilt button:hover,
+.reset:hover { border-color: var(--ink-soft); }
 .presets button[aria-pressed="true"],
 .tilt button[aria-pressed="true"] { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-tint); }
 
@@ -221,6 +223,8 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .tilt button { justify-self: start; min-height: 2.75rem; }
 .tilt-status { margin: 0; font-size: 0.8125rem; color: var(--ink-soft); }
 .tilt-status:empty { display: none; }
+
+.reset { margin-top: 0.25rem; }
 
 /* The paper: figures, checks and limits, read after experimenting. */
 .paper { margin-top: 4rem; max-width: 64rem; }

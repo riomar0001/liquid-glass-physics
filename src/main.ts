@@ -27,6 +27,7 @@ const stage = byId("stage", HTMLElement);
 const canvas = byId("glass", HTMLCanvasElement);
 const panelEl = byId("panel", HTMLDivElement);
 const message = byId("stage-message", HTMLParagraphElement);
+const form = byId("controls", HTMLFormElement);
 const sizeInput = byId("size", HTMLInputElement);
 const sizeOut = byId("size-out", HTMLOutputElement);
 const inputs = {
@@ -282,6 +283,15 @@ async function start(): Promise<void> {
   }
   for (const radio of shapeRadios) radio.addEventListener("change", reshape);
   sizeInput.addEventListener("input", reshape);
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("reset", () => {
+    // The reset event fires before the browser restores the default values.
+    window.setTimeout(() => {
+      if (tiltActive) setTilt(false, "");
+      reshape();
+      updateFromInputs();
+    });
+  });
   wireDrag();
   wireTilt();
   new ResizeObserver(() => {
