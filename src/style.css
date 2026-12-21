@@ -135,7 +135,9 @@ td.num { font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabu
 .status.fail { color: var(--fail); }
 .status::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; margin-right: 0.45rem; }
 
-.limits p { color: var(--ink-soft); }
+.limits p, .limits ul { color: var(--ink-soft); max-width: 68ch; }
+.limits ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+.limits li + li { margin-top: 0.35rem; }
 
 @media (max-width: 720px) {
   main { padding-top: 2rem; }

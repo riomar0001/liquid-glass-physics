@@ -15,8 +15,9 @@
       <header class="intro">
         <h1>Liquid Glass from two laws of optics</h1>
         <p>
-          The panel below is drawn from Snell's law and the Fresnel equations, plus a blur. Drag it across the page,
-          change the refractive index, or switch each law off to see what it contributes.
+          The panel below bends and reflects light with Snell's law and the Fresnel equations. Drag it across the page,
+          change the refractive index, or switch each law off to see what it contributes. The design choices layered on
+          top are listed at the end of the page.
         </p>
       </header>
 
@@ -90,7 +91,10 @@
 
       <section class="checks">
         <h2>Formula checks, run in your browser</h2>
-        <p>Each row evaluates the same code that drives the panel and compares it with the textbook value.</p>
+        <p>
+          Each row evaluates the TypeScript reference code and compares it with the textbook value. The panel's shader is
+          a line-by-line GLSL port of the same formulas.
+        </p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -114,8 +118,8 @@
             </thead>
             <tbody>
               <tr><td>"refracts its surroundings"</td><td>Snell's law at the curved bezel</td><td>Switch Snell's law off: the rim stops bending the grid.</td></tr>
-              <tr><td>"reflects … its surroundings"</td><td>Fresnel reflectance, rising toward grazing angles</td><td>Switch the Fresnel equations off: the bright edge disappears.</td></tr>
-              <tr><td>"specular highlights"</td><td>Light reflected at the half-vector, weighted by Fresnel</td><td>Move the pointer over the stage: the highlight follows the light.</td></tr>
+              <tr><td>"reflects … its surroundings"</td><td>Fresnel reflectance, rising toward grazing angles</td><td>Switch the Fresnel equations off: the physical reflection is replaced by a thin hand-drawn rim line, for comparison.</td></tr>
+              <tr><td>"specular highlights"</td><td>Fresnel reflectance at the half-vector; the highlight's shape is an empirical Blinn-Phong lobe</td><td>Move the pointer over the stage: the highlight follows the light.</td></tr>
               <tr><td>"behaves like glass in the real world"</td><td>Refractive index of crown glass, n ≈ 1.52</td><td>Pick Air 1.00: the panel stops bending and reflecting.</td></tr>
             </tbody>
           </table>
@@ -124,10 +128,19 @@
 
       <section class="limits">
         <h2>What this does not show</h2>
+        <p>Physics sets how far each ray bends and what fraction of light reflects. These parts are design choices:</p>
+        <ul>
+          <li>The frosting blur and a 6% white tint.</li>
+          <li>
+            The reflected scene. The page has no world above the glass, so the rim reflects the backdrop just beyond its
+            edge, lifted halfway toward white.
+          </li>
+          <li>The highlight's shape (a Blinn-Phong lobe, exponent 60) and the light's strength (6×).</li>
+          <li>The thin rim line shown when the Fresnel equations are off.</li>
+        </ul>
         <p>
-          The frosting blur and a 6% white tint are design choices, not physics. Apple has not published how Liquid Glass
-          is rendered, so this page shows that two laws of optics can produce the features Apple describes, not that
-          Apple uses them.
+          Apple has not published how Liquid Glass is rendered, so this page shows that two laws of optics can produce the
+          features Apple describes, not that Apple uses them.
         </p>
       </section>
     </main>
