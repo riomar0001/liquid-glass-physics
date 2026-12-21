@@ -255,18 +255,19 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 }
 .formula-steps > li > * { grid-column: 2; }
 .formula-steps h3 { margin: 0.15rem 0 0.75rem; font-size: 1.25rem; font-weight: 500; }
+.katex { font-size: 1.08em; }
 .eq {
   max-width: none;
   margin: 0.25rem 0 1rem;
-  padding: 0.6rem 1rem;
-  font-size: 1.25rem;
+  padding: 0.5rem 1rem;
+  font-size: 1.05rem;
   background: #fff;
   border: 1px solid var(--rule);
   border-radius: 8px;
   overflow-x: auto;
   white-space: nowrap;
 }
-.eq + .eq { margin-top: -0.5rem; }
+.eq .katex-display { margin: 0; }
 .used { color: var(--ink-soft); }
 .used strong { color: var(--ink); font-weight: 600; }
 

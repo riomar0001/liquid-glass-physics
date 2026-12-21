@@ -2,6 +2,7 @@ import { drawBackground } from "./background";
 import { runChecks } from "./checks";
 import { createGlass, type GlassState } from "./glass";
 import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt, tiltStartMode } from "./light";
+import { typesetMath } from "./math";
 import { fresnel } from "./physics";
 import { fitShape, isShapeName, scaleShape, SHAPES, type ShapeName } from "./shape";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
@@ -268,6 +269,7 @@ function wireTilt(): void {
 }
 
 async function start(): Promise<void> {
+  typesetMath(document);
   renderChecks();
   // The background sets formulas in STIX Two; drawing before it loads would bake in the fallback face.
   await document.fonts.ready;

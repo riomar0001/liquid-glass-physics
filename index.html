@@ -121,61 +121,57 @@
         <ol class="formula-steps">
           <li>
             <h3>The bezel's shape</h3>
-            <p class="eq" role="math" aria-label="h of t equals the fourth root of 1 minus (1 minus t) to the fourth">
-              <i>h</i>(<i>t</i>) = (1 − (1 − <i>t</i>)<sup>4</sup>)<sup>1/4</sup>
-            </p>
+            <div class="eq" data-tex="h(t) = \left(1 - (1 - t)^4\right)^{1/4}">h(t) = (1 − (1 − t)⁴)^(1/4)</div>
+            <div class="eq" data-tex="h'(t) = \frac{(1 - t)^3}{\left(1 - (1 - t)^4\right)^{3/4}}">h′(t) = (1 − t)³ / (1 − (1 − t)⁴)^(3/4)</div>
             <p>
               The glass is flat on top and curves down to the screen across a band at its edge, the bezel. At a fraction
-              <i>t</i> of the way in from the outer edge, its height is <i>h</i>(<i>t</i>) times the glass thickness: a
-              squircle curve that stands vertical at the very edge.
+              <span class="tex" data-tex="t">t</span> of the way in from the outer edge, its height is
+              <span class="tex" data-tex="h(t)">h(t)</span> times the glass thickness: a squircle curve that stands
+              vertical at the very edge, where <span class="tex" data-tex="h'">h′</span> is infinite.
             </p>
-            <p class="used"><strong>Used for:</strong> the surface's tilt at each pixel of the rim. The slope of
-              <i>h</i> tilts the surface normal toward the nearest edge.</p>
+            <p class="used"><strong>Used for:</strong> the surface's tilt at each pixel of the rim. The slope
+              <span class="tex" data-tex="h'(t)">h′(t)</span> tilts the surface normal toward the nearest edge.</p>
           </li>
           <li>
             <h3>Snell's law: refraction</h3>
-            <p class="eq" role="math" aria-label="n 1 sine theta 1 equals n 2 sine theta 2">
-              <i>n</i><sub>1</sub> sin <i>θ</i><sub>1</sub> = <i>n</i><sub>2</sub> sin <i>θ</i><sub>2</sub>
-            </p>
+            <div class="eq" data-tex="n_1 \sin\theta_1 = n_2 \sin\theta_2">n₁ sin θ₁ = n₂ sin θ₂</div>
             <p>
-              Light from above passes from air (<i>n</i><sub>1</sub> = 1) into the glass (<i>n</i><sub>2</sub> = <i>n</i>).
-              On the flat top it arrives straight on and does not bend. On the rim it meets the tilted surface at
-              <i>θ</i><sub>i</sub> and bends to <i>θ</i><sub>t</sub>, so a ray crossing glass of height <i>h</i> moves
-              sideways by
+              Light from above passes from air <span class="tex" data-tex="(n_1 = 1)">(n₁ = 1)</span> into the glass
+              <span class="tex" data-tex="(n_2 = n)">(n₂ = n)</span>. On the flat top it arrives straight on and does not
+              bend. On the rim it meets the tilted surface and bends:
             </p>
-            <p class="eq" role="math" aria-label="delta equals h times tangent of theta i minus theta t">
-              Δ = <i>h</i> tan(<i>θ</i><sub>i</sub> − <i>θ</i><sub>t</sub>)
-            </p>
-            <p class="used"><strong>Used for:</strong> where each rim pixel looks. It shows the backdrop Δ further
-              inside the panel, which bends the grid and makes the edge look curved. Switch Snell's law off and the rim
-              shows the backdrop straight through.</p>
+            <div class="eq" data-tex="\theta_i = \arctan h'(t)">θi = arctan h′(t)</div>
+            <div class="eq" data-tex="\theta_t = \arcsin\!\left(\frac{\sin\theta_i}{n}\right)">θt = arcsin(sin θi / n)</div>
+            <p>so a ray crossing glass of height <span class="tex" data-tex="h">h</span> moves sideways by</p>
+            <div class="eq" data-tex="\Delta = h \tan(\theta_i - \theta_t)">Δ = h tan(θi − θt)</div>
+            <p class="used"><strong>Used for:</strong> where each rim pixel looks. It shows the backdrop
+              <span class="tex" data-tex="\Delta">Δ</span> further inside the panel, which bends the grid and makes the
+              edge look curved. Switch Snell's law off and the rim shows the backdrop straight through.</p>
           </li>
           <li>
             <h3>The Fresnel equations: reflection</h3>
-            <p class="eq" role="math" aria-label="R s equals the square of (n 1 cos theta i minus n 2 cos theta t) over (n 1 cos theta i plus n 2 cos theta t)">
-              <i>R</i><sub>s</sub> = ((<i>n</i><sub>1</sub> cos <i>θ</i><sub>i</sub> − <i>n</i><sub>2</sub> cos <i>θ</i><sub>t</sub>) ⁄ (<i>n</i><sub>1</sub> cos <i>θ</i><sub>i</sub> + <i>n</i><sub>2</sub> cos <i>θ</i><sub>t</sub>))<sup>2</sup>
-            </p>
-            <p class="eq" role="math" aria-label="R p equals the square of (n 1 cos theta t minus n 2 cos theta i) over (n 1 cos theta t plus n 2 cos theta i)">
-              <i>R</i><sub>p</sub> = ((<i>n</i><sub>1</sub> cos <i>θ</i><sub>t</sub> − <i>n</i><sub>2</sub> cos <i>θ</i><sub>i</sub>) ⁄ (<i>n</i><sub>1</sub> cos <i>θ</i><sub>t</sub> + <i>n</i><sub>2</sub> cos <i>θ</i><sub>i</sub>))<sup>2</sup>
-            </p>
-            <p class="eq" role="math" aria-label="R equals R s plus R p, over 2">
-              <i>R</i> = (<i>R</i><sub>s</sub> + <i>R</i><sub>p</sub>) ⁄ 2
-            </p>
+            <div class="eq" data-tex="R_s = \left(\frac{n_1\cos\theta_i - n_2\cos\theta_t}{n_1\cos\theta_i + n_2\cos\theta_t}\right)^2">Rs = ((n₁ cos θi − n₂ cos θt) / (n₁ cos θi + n₂ cos θt))²</div>
+            <div class="eq" data-tex="R_p = \left(\frac{n_1\cos\theta_t - n_2\cos\theta_i}{n_1\cos\theta_t + n_2\cos\theta_i}\right)^2">Rp = ((n₁ cos θt − n₂ cos θi) / (n₁ cos θt + n₂ cos θi))²</div>
+            <div class="eq" data-tex="R = \frac{R_s + R_p}{2}">R = (Rs + Rp) / 2</div>
             <p>
-              <i>R</i> is the fraction of light the surface reflects; the rest passes through. It depends only on the
-              angle and the two indices.
+              <span class="tex" data-tex="R">R</span> is the fraction of light the surface reflects; the rest passes
+              through. It depends only on the angle and the two indices.
             </p>
             <p class="used"><strong>Used for:</strong> how much of each pixel is reflection instead of the refracted
-              backdrop. On the flat top <i>R</i> is about 4%, so the glass looks clear. On the steep rim it rises toward
-              1, so the edge turns into a bright line, brightest on the side that faces the light angle.</p>
+              backdrop. On the flat top <span class="tex" data-tex="R \approx 4\%">R ≈ 4%</span>, so the glass looks
+              clear. On the steep rim it rises toward 1, so the edge turns into a bright line, brightest on the side that
+              faces the light angle.</p>
           </li>
         </ol>
         <p>
           The checks below also use four textbook results: reflectance head-on,
-          <i>R</i><sub>0</sub> = ((<i>n</i><sub>1</sub> − <i>n</i><sub>2</sub>) ⁄ (<i>n</i><sub>1</sub> + <i>n</i><sub>2</sub>))<sup>2</sup>,
-          shown as R₀ on the stage; transmittance from the transmission amplitudes, so that <i>R</i> + <i>T</i> = 1 is a
-          real test; Brewster's angle, <i>θ</i><sub>B</sub> = atan(<i>n</i><sub>2</sub> ⁄ <i>n</i><sub>1</sub>), marked on
-          the reflectance plot; and Schlick's approximation, a common shortcut the exact equations are compared with.
+          <span class="tex" data-tex="R_0 = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2">R₀ = ((n₁ − n₂) / (n₁ + n₂))²</span>,
+          shown as R₀ on the stage; transmittance from the transmission amplitudes, so that
+          <span class="tex" data-tex="R + T = 1">R + T = 1</span> is a real test; Brewster's angle,
+          <span class="tex" data-tex="\theta_B = \arctan(n_2 / n_1)">θB = arctan(n₂ / n₁)</span>, marked on the
+          reflectance plot; and Schlick's approximation,
+          <span class="tex" data-tex="R \approx R_0 + (1 - R_0)(1 - \cos\theta)^5">R ≈ R₀ + (1 − R₀)(1 − cos θ)⁵</span>,
+          a common shortcut the exact equations are compared with.
         </p>
       </section>
 
