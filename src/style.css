@@ -15,6 +15,9 @@
 
 * { box-sizing: border-box; }
 
+/* Author display rules (.panel, .tilt) would otherwise override the hidden attribute. */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   background: var(--paper);
@@ -143,3 +146,20 @@ td.num { font-family: var(--sans); font-size: 0.9rem; font-variant-numeric: tabu
   main { padding-top: 2rem; }
   .controls { grid-template-columns: 1fr; gap: 1.5rem; }
 }
+
+.tilt { display: grid; gap: 0.35rem; align-content: start; }
+.tilt button {
+  font: inherit;
+  font-size: 0.875rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  justify-self: start;
+}
+.tilt button[aria-pressed="true"] { border-color: var(--cobalt); color: var(--cobalt); background: #e6edfb; }
+.tilt-status { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+.tilt-status:empty { display: none; }

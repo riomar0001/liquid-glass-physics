@@ -66,6 +66,10 @@
             <input type="range" id="light" min="0" max="359" step="1" value="135" />
             <output for="light" id="light-out">135°</output>
           </div>
+          <div class="tilt" id="tilt-group" hidden>
+            <button type="button" id="tilt" aria-pressed="false">Move the light by tilting the phone</button>
+            <p class="tilt-status" id="tilt-status" role="status"></p>
+          </div>
           <div class="slider">
             <label for="blur">Frosting</label>
             <input type="range" id="blur" min="0" max="20" step="0.5" value="4" />
@@ -124,7 +128,7 @@
             <tbody>
               <tr><td>"refracts its surroundings"</td><td>Snell's law at the curved bezel</td><td>Switch Snell's law off: the rim stops bending the grid.</td></tr>
               <tr><td>"reflects … its surroundings"</td><td>Fresnel reflectance, rising toward grazing angles</td><td>Switch the Fresnel equations off: the physical reflection is replaced by a thin hand-drawn rim line, for comparison.</td></tr>
-              <tr><td>"specular highlights"</td><td>Fresnel reflectance at the half-vector; the highlight's shape is an empirical Blinn-Phong lobe</td><td>Turn the light angle: the highlight slides along the rim.</td></tr>
+              <tr><td>"specular highlights"</td><td>Fresnel reflectance at the half-vector; the highlight's shape is an empirical Blinn-Phong lobe</td><td>Turn the light angle, or tilt your phone: the highlight slides along the rim.</td></tr>
               <tr><td>"behaves like glass in the real world"</td><td>Refractive index of crown glass, n ≈ 1.52</td><td>Pick Air 1.00: the panel stops bending and reflecting.</td></tr>
             </tbody>
           </table>

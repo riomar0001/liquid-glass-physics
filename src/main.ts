@@ -1,13 +1,15 @@
 import { drawBackground } from "./background";
 import { runChecks } from "./checks";
 import { createGlass, type GlassState } from "./glass";
-import { DEFAULT_LIGHT_ANGLE, lightFromAngle } from "./light";
+import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt } from "./light";
 import { fresnel } from "./physics";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
 
 const KEY_STEP = 8;
 const KEY_STEP_LARGE = 32;
 const PANEL_RADIUS = 44;
+/** How long to wait for a first motion reading before telling the reader the device sends none. */
+const TILT_TIMEOUT_MS = 1500;
 
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const el = document.getElementById(id);
@@ -41,6 +43,9 @@ const outputs = {
   blur: byId("blur-out", HTMLOutputElement),
   light: byId("light-out", HTMLOutputElement),
 };
+const tiltGroup = byId("tilt-group", HTMLDivElement);
+const tiltButton = byId("tilt", HTMLButtonElement);
+const tiltStatus = byId("tilt-status", HTMLParagraphElement);
 const readoutN = byId("readout-n", HTMLSpanElement);
 const readoutR = byId("readout-r", HTMLSpanElement);
 const shiftPlot = byId("shift-plot", HTMLCanvasElement);
@@ -126,8 +131,8 @@ function updateFromInputs(): void {
   state.thickness = readNumber(inputs.thickness);
   state.bezel = readNumber(inputs.bezel);
   state.blur = readNumber(inputs.blur);
-  state.light = lightFromAngle(readNumber(inputs.light));
-  outputs.light.value = `${readNumber(inputs.light)}°`;
+  if (!tiltActive) state.light = lightFromAngle(readNumber(inputs.light));
+  outputs.light.value = tiltActive ? "Phone tilt" : `${readNumber(inputs.light)}°`;
   outputs.n.value = state.n.toFixed(2);
   outputs.thickness.value = `${state.thickness} px`;
   outputs.bezel.value = `${state.bezel} px`;
@@ -175,6 +180,63 @@ function wireDrag(): void {
   });
 }
 
+let tiltActive = false;
+let tiltReading = false;
+let tiltTimer = 0;
+
+function onOrientation(e: DeviceOrientationEvent): void {
+  const light = lightFromTilt(e.beta, e.gamma);
+  if (!light) return;
+  tiltReading = true;
+  state.light = light;
+  scheduleRender();
+}
+
+function setTilt(on: boolean, status: string): void {
+  tiltActive = on;
+  tiltButton.setAttribute("aria-pressed", String(on));
+  inputs.light.disabled = on;
+  tiltStatus.textContent = status;
+  window.clearTimeout(tiltTimer);
+  window.removeEventListener("deviceorientation", onOrientation);
+  if (on) {
+    tiltReading = false;
+    window.addEventListener("deviceorientation", onOrientation);
+    tiltTimer = window.setTimeout(() => {
+      if (!tiltReading) setTilt(false, "This device sends no motion readings. Use the light angle slider instead.");
+    }, TILT_TIMEOUT_MS);
+  }
+  updateFromInputs();
+}
+
+type OrientationPermission = { requestPermission?: () => Promise<"granted" | "denied"> };
+
+/** Phones only: a fixed room light seen through a tilting screen. iOS asks for motion access on a tap. */
+function wireTilt(): void {
+  if (!("DeviceOrientationEvent" in window) || !window.matchMedia("(pointer: coarse)").matches) return;
+  tiltGroup.hidden = false;
+  tiltButton.addEventListener("click", async () => {
+    if (tiltActive) {
+      setTilt(false, "");
+      return;
+    }
+    const request = (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission;
+    if (request) {
+      try {
+        if ((await request.call(DeviceOrientationEvent)) !== "granted") {
+          setTilt(false, "Motion access is off. Allow motion access for this site in your browser settings, then try again.");
+          return;
+        }
+      } catch (err) {
+        console.warn("[tilt] motion permission request failed:", err);
+        setTilt(false, "This browser could not ask for motion access. Use the light angle slider instead.");
+        return;
+      }
+    }
+    setTilt(true, "Tilt your phone to move the light.");
+  });
+}
+
 async function start(): Promise<void> {
   renderChecks();
   // The background sets formulas in STIX Two; drawing before it loads would bake in the fallback face.
@@ -197,6 +259,7 @@ async function start(): Promise<void> {
     });
   }
   wireDrag();
+  wireTilt();
   new ResizeObserver(() => {
     resize();
     drawShiftPlot(shiftPlot, state.bezel, state.thickness, state.n);
