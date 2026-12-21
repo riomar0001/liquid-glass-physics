@@ -1,0 +1,102 @@
+# Liquid Glass from two laws of optics
+
+A one-page site that draws an Apple-style Liquid Glass panel from **Snell's law** and the **Fresnel equations**,
+and checks both formulas in the reader's browser. It shows that two laws of optics can produce the look Apple
+describes. It does not claim that Apple uses them: Apple has not published how Liquid Glass is rendered.
+
+## Run it
+
+```sh
+npm install
+npm run dev     # http://localhost:5173
+npm test        # formula tests (Vitest)
+npm run build   # type-check and production build
+```
+
+The live glass needs WebGL2. Without it, the plots and formula checks still run.
+
+## The formulas and how they are used
+
+Every formula lives twice: as tested TypeScript in [`src/physics.ts`](src/physics.ts), and as a per-pixel GLSL
+port in the fragment shader in [`src/glass.ts`](src/glass.ts). [`src/checks.ts`](src/checks.ts) runs the
+TypeScript versions in the page and compares them with textbook values.
+
+### 1. The bezel profile (squircle)
+
+The glass is flat on top and curves down to the screen at its edge, across a band called the bezel. At a
+fraction $t$ of the way in from the outer edge ($t = 0$ at the edge, $t = 1$ where the flat top starts), its
+height is
+
+$$h(t) = \left(1 - (1 - t)^4\right)^{1/4}, \qquad h'(t) = \frac{(1 - t)^3}{\left(1 - (1 - t)^4\right)^{3/4}}$$
+
+scaled by the glass thickness. The slope is infinite at the outer edge, where the glass stands vertical.
+
+**Used for:** the surface normal at each pixel of the rim. The shader finds the direction to the nearest edge from
+a rounded-rectangle distance field, then tilts the normal by the slope: `N = normalize(vec3(g * slope, 1))`.
+Functions: `squircle`, `squircleSlope`.
+
+### 2. Snell's law (refraction)
+
+$$n_1 \sin\theta_1 = n_2 \sin\theta_2$$
+
+Light from above enters the glass ($n_1 = 1$ for air, $n_2 = n$ for glass, 1.5 by default). On the flat top it
+arrives straight on and does not bend. On the rim it meets the tilted surface at $\theta_i = \arctan h'$ and
+bends to $\theta_t = \arcsin(\sin\theta_i / n)$.
+
+**Used for:** how far each pixel of the rim shifts what you see through it. A ray travelling through glass of
+height $h$ moves sideways by
+
+$$\Delta = h \tan(\theta_i - \theta_t)$$
+
+The shader reads the backdrop at `p - g * shift`, so the rim shows the scene from further inside the panel. That
+is what makes the edge look curved and bends the grid behind it. Functions: `snell`, `bezelShift`.
+
+The same shift is cross-checked by tracing the ray with the vector form of the law (`traceShift`, as GLSL's
+`refract` computes it):
+
+$$\mathbf{t} = \eta\,\mathbf{i} + \left(\eta\cos\theta_i - \sqrt{k}\right)\mathbf{n}, \qquad k = 1 - \eta^2\left(1 - \cos^2\theta_i\right), \quad \eta = n_1 / n_2$$
+
+Past the critical angle $\theta_c = \arcsin(n_2 / n_1)$ (41.81° from glass at 1.5 into air) there is no refracted
+ray: total internal reflection. `snell` returns `null` there.
+
+### 3. The Fresnel equations (reflection)
+
+For a ray that meets the surface at $\theta_i$ and refracts to $\theta_t$, the reflected fractions of s- and
+p-polarised light are
+
+$$R_s = \left(\frac{n_1\cos\theta_i - n_2\cos\theta_t}{n_1\cos\theta_i + n_2\cos\theta_t}\right)^2, \qquad R_p = \left(\frac{n_1\cos\theta_t - n_2\cos\theta_i}{n_1\cos\theta_t + n_2\cos\theta_i}\right)^2, \qquad R = \frac{R_s + R_p}{2}$$
+
+**Used for:** how much of each pixel is reflection rather than the refracted backdrop: `c = mix(c, reflection, R)`.
+On the flat top $R \approx 4\%$, so the glass looks clear. On the steep rim $R$ rises toward 1, so the edge turns
+into a bright, mirror-like line. The highlight comes from the same $R$: the rim reflects a light band at the chosen
+light angle, so the line is brightest on the edge that faces the light. Function: `fresnel`.
+
+### 4. Reference formulas used in checks and readouts
+
+| Formula | Where it is used |
+|---|---|
+| $R_0 = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2$, reflectance head-on | The "R₀" readout on the stage, and a check that it is 4% for $n = 1.5$ |
+| $T = \frac{n_2\cos\theta_t}{n_1\cos\theta_i}\,t^2$ from the transmission amplitudes | `transmittance`, computed apart from $R$, so the check $R + T = 1$ can fail |
+| $\theta_B = \arctan(n_2 / n_1)$, Brewster's angle | The marker on the reflectance plot, and a check that $R_p = 0$ there |
+| $R \approx R_0 + (1 - R_0)(1 - \cos\theta)^5$, Schlick's approximation | A check that the exact equations stay within 0.04 of this common shortcut |
+
+## What is design, not physics
+
+Physics sets how far each ray bends and what fraction of light reflects. These parts are design choices, and the
+page lists them too:
+
+- The blur: a two-pass Gaussian blur of the backdrop, plus a 6% white tint.
+- The reflected scene: the flat top reflects a plain light grey, and the rim reflects the backdrop just beyond
+  its edge.
+- The light: a band on the horizon at 1.6× white; the far edge reflects half of it.
+- The thin rim line drawn when the Fresnel equations are switched off, for comparison.
+
+## Credits
+
+The idea of computing the refraction with Snell's law over a squircle-shaped bezel comes from
+[Liquid Glass in the Browser: Refraction with CSS and SVG](https://kube.io/blog/liquid-glass-css-svg/) on kube.io
+(September 2025). That post refracts with an SVG displacement map. This project evaluates the same law per pixel
+in a WebGL2 shader and adds the Fresnel equations for reflection.
+
+Apple's description of Liquid Glass is from its
+[June 2025 press release](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/).
