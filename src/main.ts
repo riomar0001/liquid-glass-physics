@@ -1,6 +1,7 @@
 import { drawBackground } from "./background";
 import { runChecks } from "./checks";
 import { createGlass, type GlassState } from "./glass";
+import { DEFAULT_LIGHT_ANGLE, lightFromAngle } from "./light";
 import { fresnel } from "./physics";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
 
@@ -31,12 +32,14 @@ const inputs = {
   thickness: byId("thickness", HTMLInputElement),
   bezel: byId("bezel", HTMLInputElement),
   blur: byId("blur", HTMLInputElement),
+  light: byId("light", HTMLInputElement),
 };
 const outputs = {
   n: byId("n-out", HTMLOutputElement),
   thickness: byId("thickness-out", HTMLOutputElement),
   bezel: byId("bezel-out", HTMLOutputElement),
   blur: byId("blur-out", HTMLOutputElement),
+  light: byId("light-out", HTMLOutputElement),
 };
 const readoutN = byId("readout-n", HTMLSpanElement);
 const readoutR = byId("readout-r", HTMLSpanElement);
@@ -52,7 +55,7 @@ const state: GlassState = {
   blur: 4,
   snell: true,
   fresnel: true,
-  light: { x: -1, y: -1 },
+  light: lightFromAngle(DEFAULT_LIGHT_ANGLE),
 };
 
 function renderChecks(): void {
@@ -123,6 +126,8 @@ function updateFromInputs(): void {
   state.thickness = readNumber(inputs.thickness);
   state.bezel = readNumber(inputs.bezel);
   state.blur = readNumber(inputs.blur);
+  state.light = lightFromAngle(readNumber(inputs.light));
+  outputs.light.value = `${readNumber(inputs.light)}°`;
   outputs.n.value = state.n.toFixed(2);
   outputs.thickness.value = `${state.thickness} px`;
   outputs.bezel.value = `${state.bezel} px`;
@@ -170,18 +175,6 @@ function wireDrag(): void {
   });
 }
 
-function wireLight(): void {
-  stage.addEventListener("pointermove", (e) => {
-    const rect = stage.getBoundingClientRect();
-    const { x, y, w, h } = state.panel;
-    const cx = x + w / 2;
-    const cy = y + h / 2;
-    const clamp = (v: number) => Math.max(-3, Math.min(3, v));
-    state.light = { x: clamp((e.clientX - rect.left - cx) / (w / 2)), y: clamp((e.clientY - rect.top - cy) / (h / 2)) };
-    scheduleRender();
-  });
-}
-
 async function start(): Promise<void> {
   renderChecks();
   // The background sets formulas in STIX Two; drawing before it loads would bake in the fallback face.
@@ -204,7 +197,6 @@ async function start(): Promise<void> {
     });
   }
   wireDrag();
-  wireLight();
   new ResizeObserver(() => {
     resize();
     drawShiftPlot(shiftPlot, state.bezel, state.thickness, state.n);

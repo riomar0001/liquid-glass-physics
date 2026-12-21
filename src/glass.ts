@@ -9,7 +9,7 @@ export type GlassState = {
   blur: number;
   snell: boolean;
   fresnel: boolean;
-  /** Direction from the panel centre toward the light, in panel half-sizes (y down). */
+  /** Direction from the panel centre toward the light, in panel half-sizes (y down); √2 puts it on the edge. */
   light: { x: number; y: number };
 };
 
@@ -42,6 +42,8 @@ uniform vec2 uLight;
 out vec4 outColor;
 
 const float LIGHT_INTENSITY = 6.0;
+// The light skims the glass at about 6° (0.15 over a lean of √2), so its highlight lands on the steep rim.
+const float LIGHT_HEIGHT = 0.15;
 const float TINT = 0.06;
 const float FALLBACK_HIGHLIGHT = 0.55;
 
@@ -115,7 +117,7 @@ void main() {
     float R = fresnelR(clamp(dot(N, V), 0.0, 1.0), 1.0, uN);
     vec3 reflection = mix(blurred(p + g * (shift + 2.0 * bezel)), vec3(1.0), 0.5);
     c = mix(c, reflection, R);
-    vec3 L = normalize(vec3(uLight.x, uLight.y, 0.7));
+    vec3 L = normalize(vec3(uLight.x, uLight.y, LIGHT_HEIGHT));
     vec3 H = normalize(L + V);
     float spec = pow(max(dot(N, H), 0.0), 60.0) * fresnelR(clamp(dot(L, H), 0.0, 1.0), 1.0, uN);
     c += vec3(spec * LIGHT_INTENSITY);
