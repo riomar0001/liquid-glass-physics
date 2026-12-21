@@ -198,6 +198,14 @@
             <p class="used"><strong>Used for:</strong> where each rim pixel looks. It shows the backdrop
               <span class="tex" data-tex="\Delta">Δ</span> further inside the panel, which bends the grid and makes the
               edge look curved. Switch Snell's law off and the rim shows the backdrop straight through.</p>
+            <p>
+              Real glass bends blue light more than red: its index depends on wavelength. The shader runs the law once per
+              colour channel, with an index spread around <span class="tex" data-tex="n">n</span> by the Dispersion
+              control <span class="tex" data-tex="\delta = n_\text{blue} - n_\text{red}">δ = n_blue − n_red</span>:
+            </p>
+            <div class="eq" data-tex="n_\text{red} = n - \tfrac{\delta}{2}, \qquad n_\text{green} = n, \qquad n_\text{blue} = n + \tfrac{\delta}{2}">n_red = n − δ/2, n_green = n, n_blue = n + δ/2</div>
+            <p class="used"><strong>Used for:</strong> the coloured fringes at the rim. Blue shifts further in than red, so
+              edges seen through the bezel split into red and blue. Set Dispersion to 0 and every colour bends alike.</p>
           </li>
           <li>
             <h3>The Fresnel equations: reflection</h3>
@@ -296,6 +304,11 @@
             The light: a bright band on the horizon at the light angle, 1.6× white. The edge facing it reflects it fully;
             the far edge reflects half, standing in for light that crossed the glass.
           </li>
+          <li>
+            The amount of dispersion. The default, 0.05, is about six times that of crown glass (about 0.008), so the
+            fringes are easy to see. The shader splits light into three colours rather than a full spectrum, and keeps
+            red's index at 1 or more.
+          </li>
           <li>The thin rim line shown when the Fresnel equations are off.</li>
         </ul>
         <p>
@@ -316,12 +329,12 @@
         <p>
           Physics does not produce the whole look. The blur, the tint, the scene the glass reflects and the light band
           are design choices, listed above. The model also simplifies the optics: light refracts once, at the top
-          surface, and every colour bends by the same amount. And because Apple has not published its method, this
+          surface, and dispersion splits light into three colours, not a full spectrum. And because Apple has not published its method, this
           shows that the laws <em>can</em> produce the effect, not that Apple uses them.
         </p>
         <p>
-          Next steps would be to compare renders against screenshots of Apple's devices, to add dispersion so red and
-          blue bend apart at the rim, and to trace the second refraction at the glass's back surface.
+          Next steps would be to compare renders against screenshots of Apple's devices, to sample dispersion across the
+          full spectrum, and to trace the second refraction at the glass's back surface.
         </p>
       </section>
 

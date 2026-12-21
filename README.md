@@ -68,6 +68,14 @@ The same shift is cross-checked by tracing the ray with the vector form of the l
 
 $$\mathbf{t} = \eta\,\mathbf{i} + \left(\eta\cos\theta_i - \sqrt{k}\right)\mathbf{n}, \qquad k = 1 - \eta^2\left(1 - \cos^2\theta_i\right), \quad \eta = n_1 / n_2$$
 
+**Dispersion.** Real glass bends blue light more than red. The shader runs the law once per colour channel, with
+the index spread around $n$ by the Dispersion control $\delta = n_\text{blue} - n_\text{red}$:
+
+$$n_\text{red} = n - \tfrac{\delta}{2}, \qquad n_\text{green} = n, \qquad n_\text{blue} = n + \tfrac{\delta}{2}$$
+
+Each channel reads the backdrop at its own shift, so blue lands further in than red and edges seen through the rim
+split into coloured fringes. $\delta = 0$ turns this off.
+
 Past the critical angle $\theta_c = \arcsin(n_2 / n_1)$ (41.81° from glass at 1.5 into air) there is no refracted
 ray: total internal reflection. `snell` returns `null` there.
 
@@ -101,15 +109,17 @@ page lists them too:
 - The reflected scene: the flat top reflects a plain light grey, and the rim reflects the backdrop just beyond
   its edge.
 - The light: a band on the horizon at 1.6× white; the far edge reflects half of it.
+- The amount of dispersion: the default, 0.05, is about six times that of crown glass (about 0.008), so the
+  fringes are easy to see. It uses three colours rather than a full spectrum, and keeps red's index at 1 or more.
 - The thin rim line drawn when the Fresnel equations are switched off, for comparison.
 
 ## Conclusion
 
 Snell's law and the Fresnel equations are enough to produce each optical feature Apple names: the bend at the edge,
 a clear top that reflects about 4%, and a bright rim that faces the light. The blur, tint, reflected scene and light
-band remain design choices. The model refracts once, at the top surface, and has no dispersion. Because Apple has
+band remain design choices. The model refracts once, at the top surface, and splits light into three colours rather than a full spectrum. Because Apple has
 not published its method, this shows the laws can produce the effect, not that Apple uses them. Next steps: compare
-against screenshots of Apple's devices, add dispersion, and trace the refraction at the back surface.
+against screenshots of Apple's devices, sample dispersion across the full spectrum, and trace the refraction at the back surface.
 
 ## Credits
 
