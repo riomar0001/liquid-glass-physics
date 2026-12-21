@@ -30,6 +30,43 @@
           This browser cannot run WebGL2, so the live panel is off. The checks and plots below still run.
         </p>
       </section>
+
+      <section class="controls" aria-label="Controls">
+        <fieldset class="laws">
+          <legend>Laws</legend>
+          <label><input type="checkbox" id="snell" checked /> Snell's law <span class="hint">refraction at the rim</span></label>
+          <label><input type="checkbox" id="fresnel" checked /> Fresnel equations <span class="hint">reflection and highlight</span></label>
+        </fieldset>
+
+        <div class="sliders">
+          <div class="slider">
+            <label for="n">Refractive index n</label>
+            <input type="range" id="n" min="1" max="2.4" step="0.01" value="1.5" />
+            <output for="n" id="n-out">1.50</output>
+          </div>
+          <div class="presets" role="group" aria-label="Material presets">
+            <button type="button" data-n="1">Air 1.00</button>
+            <button type="button" data-n="1.33">Water 1.33</button>
+            <button type="button" data-n="1.52">Crown glass 1.52</button>
+            <button type="button" data-n="1.77">Sapphire 1.77</button>
+          </div>
+          <div class="slider">
+            <label for="thickness">Glass thickness</label>
+            <input type="range" id="thickness" min="4" max="80" step="1" value="26" />
+            <output for="thickness" id="thickness-out">26 px</output>
+          </div>
+          <div class="slider">
+            <label for="bezel">Bezel width</label>
+            <input type="range" id="bezel" min="4" max="120" step="1" value="22" />
+            <output for="bezel" id="bezel-out">22 px</output>
+          </div>
+          <div class="slider">
+            <label for="blur">Frosting</label>
+            <input type="range" id="blur" min="0" max="20" step="0.5" value="4" />
+            <output for="blur" id="blur-out">4 px</output>
+          </div>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

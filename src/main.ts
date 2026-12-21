@@ -1,5 +1,6 @@
 import { drawBackground } from "./background";
 import { createGlass, type GlassState } from "./glass";
+import { fresnel } from "./physics";
 
 const KEY_STEP = 8;
 const KEY_STEP_LARGE = 32;
@@ -11,10 +12,33 @@ function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   return el;
 }
 
+function readNumber(input: HTMLInputElement): number {
+  const v = Number(input.value);
+  if (!Number.isFinite(v)) throw new RangeError(`main: #${input.id} holds a non-number "${input.value}"`);
+  return v;
+}
+
 const stage = byId("stage", HTMLElement);
 const canvas = byId("glass", HTMLCanvasElement);
 const panelEl = byId("panel", HTMLDivElement);
 const message = byId("stage-message", HTMLParagraphElement);
+const inputs = {
+  snell: byId("snell", HTMLInputElement),
+  fresnel: byId("fresnel", HTMLInputElement),
+  n: byId("n", HTMLInputElement),
+  thickness: byId("thickness", HTMLInputElement),
+  bezel: byId("bezel", HTMLInputElement),
+  blur: byId("blur", HTMLInputElement),
+};
+const outputs = {
+  n: byId("n-out", HTMLOutputElement),
+  thickness: byId("thickness-out", HTMLOutputElement),
+  bezel: byId("bezel-out", HTMLOutputElement),
+  blur: byId("blur-out", HTMLOutputElement),
+};
+const readoutN = byId("readout-n", HTMLSpanElement);
+const readoutR = byId("readout-r", HTMLSpanElement);
+const presets = [...document.querySelectorAll<HTMLButtonElement>(".presets button")];
 
 const state: GlassState = {
   panel: { x: 0, y: 0, w: 360, h: 200, radius: PANEL_RADIUS },
@@ -64,6 +88,23 @@ function resize(): void {
   drawBackground(background, canvas.width, canvas.height, dpr);
   renderer?.setBackground(background);
   clampPanel();
+  scheduleRender();
+}
+
+function updateFromInputs(): void {
+  state.snell = inputs.snell.checked;
+  state.fresnel = inputs.fresnel.checked;
+  state.n = readNumber(inputs.n);
+  state.thickness = readNumber(inputs.thickness);
+  state.bezel = readNumber(inputs.bezel);
+  state.blur = readNumber(inputs.blur);
+  outputs.n.value = state.n.toFixed(2);
+  outputs.thickness.value = `${state.thickness} px`;
+  outputs.bezel.value = `${state.bezel} px`;
+  outputs.blur.value = `${state.blur} px`;
+  readoutN.textContent = `n = ${state.n.toFixed(2)}`;
+  readoutR.textContent = `R₀ = ${(fresnel(1, 1, state.n).r * 100).toFixed(1)}%`;
+  for (const b of presets) b.setAttribute("aria-pressed", String(Number(b.dataset.n) === state.n));
   scheduleRender();
 }
 
@@ -127,10 +168,17 @@ async function start(): Promise<void> {
   state.panel.y = (stage.clientHeight - state.panel.h) / 2;
   clampPanel();
 
+  for (const input of Object.values(inputs)) input.addEventListener("input", updateFromInputs);
+  for (const b of presets) {
+    b.addEventListener("click", () => {
+      inputs.n.value = b.dataset.n ?? inputs.n.value;
+      updateFromInputs();
+    });
+  }
   wireDrag();
   wireLight();
   new ResizeObserver(resize).observe(stage);
-  scheduleRender();
+  updateFromInputs();
 }
 
 void start();
