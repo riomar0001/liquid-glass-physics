@@ -51,20 +51,96 @@ export function drawBackground(canvas: HTMLCanvasElement, width: number, height:
   }
 }
 
-/** A softly lit grey bench with a faint grid, quiet enough to read text on, behind the glass controls and components. */
-export function drawBench(canvas: HTMLCanvasElement, dpr: number, bench: Bench): void {
+type BenchPainter = (ctx: CanvasRenderingContext2D, dpr: number, color: (i: number) => string, bench: Bench) => void;
+
+/** Pictures for behind the glass controls. Each draws only the bench's own colours, which theme.test.ts checks against the text. */
+const BENCH_PATTERNS = {
+  folds(ctx, dpr, color, { crest }) {
+    const { width, height } = ctx.canvas;
+    const spacing = 290 * dpr;
+    const slope = 0.42;
+    const folds = Math.ceil((height + width * slope) / spacing);
+    for (let i = 0; i < folds; i++) {
+      const wave = (x: number) =>
+        (i + 0.55) * spacing - x * slope + 58 * dpr * Math.sin(x / (170 * dpr) + i * 1.9) + 26 * dpr * Math.sin(x / (83 * dpr) - i * 1.3);
+      const edge = new Path2D();
+      for (let x = 0; x <= width + 8 * dpr; x += 8 * dpr) edge.lineTo(x, wave(x));
+      const fold = new Path2D(edge);
+      fold.lineTo(width + 8 * dpr, height);
+      fold.lineTo(0, height);
+      const g = ctx.createLinearGradient(0, wave(0), width, wave(width) + spacing);
+      for (let k = 0; k < 3; k++) g.addColorStop(k / 2, color(i + 1 + k));
+      ctx.fillStyle = g;
+      ctx.fill(fold);
+      ctx.strokeStyle = crest;
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.stroke(edge);
+    }
+  },
+  aurora(ctx, dpr, color) {
+    const { width, height } = ctx.canvas;
+    const step = 230 * dpr;
+    let i = 0;
+    for (let y = 0; y < height + step; y += step) {
+      for (let x = (i % 2) * step * 0.6; x < width + step; x += step * 1.3) {
+        const r = step * 1.15;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color(i + 1));
+        g.addColorStop(1, `${color(i + 1)}00`);
+        ctx.fillStyle = g;
+        ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+        i++;
+      }
+    }
+  },
+  bubbles(ctx, dpr, color, { crest }) {
+    const { width, height } = ctx.canvas;
+    const step = 150 * dpr;
+    let i = 0;
+    for (let y = step * 0.4; y < height + step; y += step) {
+      for (let x = step * 0.3; x < width + step; x += step) {
+        // Fixed, uneven offsets: the bubbles look scattered but stay put on every redraw.
+        const cx = x + step * 0.32 * Math.sin(i * 2.4);
+        const cy = y + step * 0.32 * Math.cos(i * 3.7);
+        const r = step * (0.24 + 0.2 * Math.abs(Math.sin(i * 1.7)));
+        const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        g.addColorStop(0, color(i + 1));
+        g.addColorStop(1, color(i + 2));
+        ctx.fillStyle = g;
+        ctx.strokeStyle = crest;
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.stroke();
+        i++;
+      }
+    }
+  },
+  grid(ctx, dpr, color) {
+    const { width, height } = ctx.canvas;
+    ctx.fillStyle = color(1);
+    const cell = 36 * dpr;
+    const line = Math.round(2 * dpr);
+    for (let x = cell / 2; x < width; x += cell) ctx.fillRect(Math.round(x), 0, line, height);
+    for (let y = cell / 2; y < height; y += cell) ctx.fillRect(0, Math.round(y), width, line);
+  },
+} satisfies Record<string, BenchPainter>;
+
+export type BenchPattern = keyof typeof BENCH_PATTERNS;
+
+export function isBenchPattern(value: string): value is BenchPattern {
+  return Object.hasOwn(BENCH_PATTERNS, value);
+}
+
+export function drawBench(canvas: HTMLCanvasElement, dpr: number, bench: Bench, pattern: BenchPattern): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("drawBench: 2D canvas context unavailable");
-  const { width, height } = canvas;
-  const g = ctx.createLinearGradient(0, 0, width, height);
-  g.addColorStop(0, bench.near);
-  g.addColorStop(0.55, bench.mid);
-  g.addColorStop(1, bench.far);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = bench.grid;
-  const cell = 48 * dpr;
-  const line = Math.max(1, Math.round(dpr * 0.75));
-  for (let x = cell / 2; x < width; x += cell) ctx.fillRect(Math.round(x), 0, line, height);
-  for (let y = cell / 2; y < height; y += cell) ctx.fillRect(0, Math.round(y), width, line);
+  const { colors } = bench;
+  const sheen = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  sheen.addColorStop(0, colors[0]);
+  sheen.addColorStop(1, colors[colors.length - 1] ?? colors[0]);
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  BENCH_PATTERNS[pattern](ctx, dpr, (i) => colors[i % colors.length] ?? colors[0], bench);
 }

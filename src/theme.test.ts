@@ -53,8 +53,7 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
   });
 
   test("text on the glass controls meets 4.5:1 across the whole bench", () => {
-    const { near, mid, far } = SCENES[theme].bench;
-    for (const bg of [near, mid, far]) {
+    for (const bg of SCENES[theme].bench.colors) {
       for (const text of [t.ink, PARTS[theme]["ink-soft"]]) expect(contrastRatio(text ?? "missing", bg)).toBeGreaterThanOrEqual(4.5);
     }
   });

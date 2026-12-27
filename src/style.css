@@ -331,7 +331,10 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 }
 .workbench > .controls { grid-row: 1 / span 2; grid-column: 2; }
 .gallery-head { grid-column: 1 / -1; }
-.gallery-head p { margin: 0; color: var(--ink-soft); }
+.gallery-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; }
+.gallery-head h2 { flex-basis: 100%; margin: 0; }
+.gallery-head .segments { flex: 0 1 21rem; font-size: 0.875rem; }
+.gallery-head p { flex: 1 1 20rem; margin: 0; color: var(--ink-soft); }
 .gallery-col { display: grid; gap: 2em; min-width: 0; font-size: calc(var(--size, 1) * 1rem); line-height: 1.35; }
 .part { min-width: 0; }
 .part h3 { margin: 0 0 0.75rem; font-size: 0.875rem; font-weight: 500; color: var(--ink-soft); }

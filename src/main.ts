@@ -1,4 +1,4 @@
-import { drawBackground, drawBench } from "./background";
+import { drawBackground, drawBench, isBenchPattern, type BenchPattern } from "./background";
 import { runChecks } from "./checks";
 import { CLEAR_TINT, createGlass, type GlassMaterial, type GlassPanel } from "./glass";
 import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt, tiltStartMode } from "./light";
@@ -66,6 +66,12 @@ const readoutN = byId("readout-n", HTMLSpanElement);
 const readoutR = byId("readout-r", HTMLSpanElement);
 const shiftPlot = byId("shift-plot", HTMLCanvasElement);
 const fresnelPlot = byId("fresnel-plot", HTMLCanvasElement);
+const patternRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="background"]')];
+function chosenPattern(): BenchPattern {
+  const value = patternRadios.find((r) => r.checked)?.value ?? "";
+  if (!isBenchPattern(value)) throw new Error(`main: no known background selected ("${value}")`);
+  return value;
+}
 const materialRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="material"]')];
 const shapeRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="shape"]')];
 let shapeName: ShapeName = "rectangle";
@@ -362,7 +368,11 @@ async function start(): Promise<void> {
   wireGallery(gallery);
   wireSwitches(form);
   wireSwitches(gallery);
-  const bench = () => ({ material: state, key: theme, paint: (c: HTMLCanvasElement, dpr: number) => drawBench(c, dpr, SCENES[theme].bench) });
+  const bench = () => {
+    const pattern = chosenPattern();
+    return { material: state, key: `${theme} ${pattern}`, paint: (c: HTMLCanvasElement, dpr: number) => drawBench(c, dpr, SCENES[theme].bench, pattern) };
+  };
+  for (const radio of patternRadios) radio.addEventListener("change", scheduleRender);
   const poppies = () => {
     const seconds = Number(media.dataset.seconds);
     return { material: state, key: String(seconds), paint: (c: HTMLCanvasElement) => drawPoppies(c, seconds) };
