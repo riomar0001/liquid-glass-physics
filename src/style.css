@@ -410,16 +410,16 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .screen { position: relative; height: 15em; border-radius: 1.75em; --track: rgb(255 255 255 / 0.4); }
 :root[data-theme="dark"] .screen { --track: rgb(255 255 255 / 0.06); }
 .morph { position: absolute; left: 1em; bottom: 1em; width: 6.5em; height: 2.75em; border-radius: 1.375em; overflow: hidden; }
-.parts .morph[data-open] { width: 11em; height: 12.5em; border-radius: 1.75em; box-shadow: var(--drop-large); animation: bloom 620ms linear; }
-.morph.closing { animation: gather 480ms linear; }
+.parts .morph[data-open] { width: 11em; height: 12.5em; border-radius: 1.75em; box-shadow: var(--drop-large); animation: bloom 440ms linear; }
+.morph.closing { animation: gather 340ms linear; }
 .morph button { display: flex; align-items: center; gap: 0.75em; padding: 0 0.9em; background: none; border-radius: 1em; font-weight: 500; }
 .morph button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -3px; }
-.morph-trigger { position: absolute; inset: 0; width: 100%; transition: opacity 220ms 240ms, filter 220ms 240ms; }
-.morph-menu { position: absolute; left: 0; bottom: 0; width: 11em; height: 12.5em; padding: 0.5em; display: grid; opacity: 0; filter: blur(8px); scale: 0.85; transform-origin: 30% 80%; transition: opacity 120ms, filter 120ms, scale 200ms; }
+.morph-trigger { position: absolute; inset: 0; width: 100%; transition: opacity 160ms 170ms, filter 160ms 170ms; }
+.morph-menu { position: absolute; left: 0; bottom: 0; width: 11em; height: 12.5em; padding: 0.5em; display: grid; opacity: 0; filter: blur(8px); scale: 0.85; transform-origin: 30% 80%; transition: opacity 90ms, filter 90ms, scale 140ms; }
 .morph-menu button:hover, .morph-menu button[aria-current="true"] { background: rgb(20 24 40 / 0.08); }
 :root[data-theme="dark"] .morph-menu button:is(:hover, [aria-current="true"]) { background: rgb(255 255 255 / 0.12); }
-.morph[data-open] .morph-trigger { opacity: 0; filter: blur(6px); transition: opacity 110ms, filter 110ms; }
-.morph[data-open] .morph-menu { opacity: 1; filter: none; scale: 1; transition: opacity 200ms 240ms, filter 280ms 240ms, scale 380ms 220ms var(--spring); }
+.morph[data-open] .morph-trigger { opacity: 0; filter: blur(6px); transition: opacity 80ms, filter 80ms; }
+.morph[data-open] .morph-menu { opacity: 1; filter: none; scale: 1; transition: opacity 140ms 170ms, filter 200ms 170ms, scale 270ms 155ms var(--spring); }
 @keyframes bloom {
   0% { width: 6.5em; height: 2.75em; border-radius: 1.375em; translate: 0; --lit: 0; animation-timing-function: ease-in; }
   17% { width: 2.8em; height: 2.6em; border-radius: 1.4em; translate: 1.85em; --lit: 1; animation-timing-function: ease-out; }
