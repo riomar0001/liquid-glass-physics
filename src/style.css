@@ -471,12 +471,12 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 /* With a lens (src/lens.ts), script moves the selection. Lifted, it outgrows the bar and shows labels as selected. */
 /* --rise takes the lens to about 1.25 times the height of the bar, whose padding the resting selection leaves free. */
-.segments { --rise: 0.57; --chosen: var(--ink); transition: --lens var(--lens-out), scale var(--lens-out); }
+.segments { --rise: 0.57; --chosen: var(--ink); transition: --lens var(--lens-out); }
 .tabs { --rise: 0.48; --chosen: var(--cobalt); }
 /* Paler than the page behind it, so the lens has an edge to bend. */
 :root[data-theme="dark"] .segments { --tint: #98a1b0; --tint-amount: 0.24; }
 .has-lens { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.has-lens.lifted { --lens: 1; scale: 1.025; transition: --lens var(--lens-in), scale var(--lens-in); }
+.has-lens.lifted { --lens: 1; transition: --lens var(--lens-in); }
 .has-lens .indicator {
   transition: none;
   transform: translateX(calc(var(--x, var(--i)) * 100%)) scale(calc((1 + 0.22 * var(--lens)) * (1 + var(--stretch, 0))), calc((1 + var(--rise) * var(--lens)) * (1 - var(--stretch, 0) * 0.55)));
@@ -513,7 +513,6 @@ label.row { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   /* As in Apple's Reduced Motion: no springs, stretching or morphing. Light and clearness still answer a touch. */
-  .has-lens.lifted { scale: 1; }
   .switch-thumb, .indicator, .morph-menu, .morph-trigger { transition-duration: 1ms; transition-delay: 0ms; }
   .parts .morph:is([data-open], .closing) { animation: none; }
   .glassy :is(button, .tile)[data-glass]:active { transform: none; }

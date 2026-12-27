@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { springStep } from "./lens";
 
-const spring = { stiffness: 480, damping: 32 };
+const spring = { stiffness: 420, damping: 31 };
 
-test("the lens springs to its tab with one small overshoot and stops there", () => {
+test("the lens springs to its tab with a small overshoot and stops there", () => {
   let m = { x: 0, v: 0 };
   let peak = 0;
   for (let t = 0; t < 1200; t += 16) {
@@ -11,7 +11,7 @@ test("the lens springs to its tab with one small overshoot and stops there", () 
     peak = Math.max(peak, m.x);
   }
   expect(peak).toBeGreaterThan(1);
-  expect(peak).toBeLessThan(1.1);
+  expect(peak).toBeLessThan(1.08);
   expect(m.x).toBeCloseTo(1, 3);
   expect(m.v).toBeCloseTo(0, 2);
 });

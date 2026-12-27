@@ -1,17 +1,21 @@
 import { CLEAR_TINT, createGlass, type GlassMaterial } from "./glass";
+import { rubberBand } from "./switch";
 import { hexToRgb } from "./theme";
 
 /** Spring towards the finger while it drags, and towards the chosen tab after it lets go. Per second, squared for stiffness. */
-const FOLLOW = { stiffness: 1100, damping: 56 };
-const SETTLE = { stiffness: 480, damping: 32 };
+const FOLLOW = { stiffness: 850, damping: 48 };
+const SETTLE = { stiffness: 420, damping: 31 };
+/** The lens's shape follows its speed on a spring of its own, so it eases back to rest instead of stopping dead. */
+const GEL = { stiffness: 480, damping: 28 };
 const SPRING_STEP_MS = 4;
 /** After a pause the first frame would otherwise count the whole pause as movement. */
 const MAX_FRAME_MS = 32;
 /** Speed, in tabs per second, to stretch of the lens. */
 const STRETCH_PER_SPEED = 0.03;
-const MAX_STRETCH = 0.32;
-/** How far past the end tabs the lens may be pulled, in tabs. */
-const OVERPULL = 0.12;
+const MAX_STRETCH = 0.26;
+const MAX_SQUASH = 0.06;
+/** Share of a switch's give past its ends; a tab is far wider, and more would push the lens off the bar. */
+const OVERPULL = 0.45;
 /** Once let go, the lens starts to flatten this close to its tab, in tabs, and slides the rest of the way flattening. */
 const FLATTEN_WITHIN = 0.5;
 const ICON_GROWTH = 0.08;
@@ -82,13 +86,18 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
   const chosen = () => Math.max(0, radios.findIndex((r) => r?.checked));
   let motion: Motion = { x: chosen(), v: 0 };
   let target = motion.x;
+  let shape: Motion = { x: 0, v: 0 };
+  const last = labels.length - 1;
+  /** How far x lies past an end tab, 0 between them. */
+  const past = (x: number) => Math.min(0, x) + Math.max(0, x - last);
   let pointer: number | null = null;
 
   const follow = (e: PointerEvent) => {
     const first = labels[0]?.getBoundingClientRect();
     if (!first || first.width === 0) return;
     const at = (e.clientX - first.left) / first.width - 0.5;
-    target = Math.min(labels.length - 1 + OVERPULL, Math.max(-OVERPULL, at));
+    const over = past(at);
+    target = at - over + OVERPULL * (over < 0 ? rubberBand(over) : rubberBand(1 + over) - 1);
     refresh();
   };
   const settle = () => {
@@ -158,11 +167,16 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
     draw(below, dpr, material, elapsedMs) {
       const spring = pointer === null ? SETTLE : FOLLOW;
       motion = reducedMotion.matches ? { x: pointer === null ? target : Math.round(target), v: 0 } : springStep(motion, target, spring, elapsedMs);
-      const moving = Math.abs(motion.x - target) > 0.004 || Math.abs(motion.v) > 0.04;
-      if (!moving) motion = { x: target, v: 0 };
+      const pull = reducedMotion.matches ? 0 : Math.min(MAX_STRETCH, Math.abs(motion.v) * STRETCH_PER_SPEED);
+      shape = reducedMotion.matches ? { x: 0, v: 0 } : springStep(shape, pull, GEL, elapsedMs);
+      const travelling = Math.abs(motion.x - target) > 0.004 || Math.abs(motion.v) > 0.04;
+      if (!travelling) motion = { x: target, v: 0 };
+      const wobbling = Math.abs(shape.x - pull) > 0.003 || Math.abs(shape.v) > 0.03;
+      if (!travelling && !wobbling) shape = { x: 0, v: 0 };
+      const moving = travelling || wobbling;
       if (pointer === null && Math.abs(motion.x - target) <= FLATTEN_WITHIN) bar.classList.remove("lifted");
       indicator.style.setProperty("--x", motion.x.toFixed(4));
-      indicator.style.setProperty("--stretch", Math.min(MAX_STRETCH, Math.abs(motion.v) * STRETCH_PER_SPEED).toFixed(4));
+      indicator.style.setProperty("--stretch", Math.min(MAX_STRETCH, Math.max(-MAX_SQUASH, shape.x)).toFixed(4));
 
       const style = getComputedStyle(indicator);
       const lift = Math.min(1, Math.max(0, Number(style.getPropertyValue("--lens")) || 0));
@@ -189,16 +203,14 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
       for (const label of labels) paintLabel(label, origin, dpr, lift, color);
       renderer.setBackground(composite);
 
-      // The bar grows while pressed. The renderer measures in the canvas's own pixels, so take that growth out.
-      const grown = origin.width / canvas.clientWidth;
       const [r, g, b] = hexToRgb(style.getPropertyValue("--tint").trim());
       const amount = Number(style.getPropertyValue("--tint-amount"));
       const lens = {
-        x: (box.left - origin.left) / grown,
-        y: (box.top - origin.top) / grown,
-        w: box.width / grown,
-        h: box.height / grown,
-        radius: box.height / grown / 2,
+        x: box.left - origin.left,
+        y: box.top - origin.top,
+        w: box.width,
+        h: box.height,
+        radius: box.height / 2,
         scale: LENS_SCALE,
         tint: [r, g, b, amount + (CLEAR_TINT[3] - amount) * lift] as const,
         clarity: 1,
