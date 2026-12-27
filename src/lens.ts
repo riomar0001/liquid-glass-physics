@@ -1,5 +1,4 @@
 import { CLEAR_TINT, createGlass, type GlassMaterial } from "./glass";
-import { rubberBand } from "./switch";
 import { hexToRgb } from "./theme";
 
 /** Spring towards the finger while it drags, and towards the chosen tab after it lets go. Per second, squared for stiffness. */
@@ -14,8 +13,6 @@ const MAX_FRAME_MS = 32;
 const STRETCH_PER_SPEED = 0.03;
 const MAX_STRETCH = 0.26;
 const MAX_SQUASH = 0.06;
-/** Share of a switch's give past its ends; a tab is far wider, and more would push the lens off the bar. */
-const OVERPULL = 0.45;
 /** Once let go, the lens starts to flatten this close to its tab, in tabs, and slides the rest of the way flattening. */
 const FLATTEN_WITHIN = 0.5;
 const ICON_GROWTH = 0.08;
@@ -54,6 +51,12 @@ function shapePath(shape: Element): Path2D {
   }
 }
 
+/** How far to move a lens so that it reaches no further past the ends of its bar than past the top and bottom. */
+export function endCorrection(lens: DOMRectReadOnly, bar: DOMRectReadOnly): number {
+  const margin = (lens.height - bar.height) / 2;
+  return Math.max(0, bar.left - margin - lens.left) + Math.min(0, bar.right + margin - lens.right);
+}
+
 export type Lens = {
   /** Draws the lens over what the surface below has just drawn. Returns whether it is still moving. */
   draw(below: HTMLCanvasElement, dpr: number, material: GlassMaterial, elapsedMs: number): boolean;
@@ -88,16 +91,13 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
   let target = motion.x;
   let shape: Motion = { x: 0, v: 0 };
   const last = labels.length - 1;
-  /** How far x lies past an end tab, 0 between them. */
-  const past = (x: number) => Math.min(0, x) + Math.max(0, x - last);
   let pointer: number | null = null;
 
   const follow = (e: PointerEvent) => {
     const first = labels[0]?.getBoundingClientRect();
     if (!first || first.width === 0) return;
     const at = (e.clientX - first.left) / first.width - 0.5;
-    const over = past(at);
-    target = at - over + OVERPULL * (over < 0 ? rubberBand(over) : rubberBand(1 + over) - 1);
+    target = Math.min(last, Math.max(0, at));
     refresh();
   };
   const settle = () => {
@@ -178,6 +178,9 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
       indicator.style.setProperty("--x", motion.x.toFixed(4));
       indicator.style.setProperty("--stretch", Math.min(MAX_STRETCH, Math.max(-MAX_SQUASH, shape.x)).toFixed(4));
 
+      const correction = endCorrection(indicator.getBoundingClientRect(), bar.getBoundingClientRect());
+      indicator.style.setProperty("--x", (motion.x + correction / indicator.offsetWidth).toFixed(4));
+
       const style = getComputedStyle(indicator);
       const lift = Math.min(1, Math.max(0, Number(style.getPropertyValue("--lens")) || 0));
       const visible = lift > 0 && !reducedMotion.matches;
@@ -195,8 +198,10 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
       composite.height = h;
       const box = indicator.getBoundingClientRect();
       const shrink = 1 + (SEEN_THROUGH - 1) * lift;
+      // The same number of pixels off each side, so the band inside the rim is as wide at the ends as above and below.
+      const shrinkX = 1 - ((1 - shrink) * box.height) / box.width;
       const centre = { x: (box.left + box.width / 2 - origin.left) * dpr, y: (box.top + box.height / 2 - origin.top) * dpr };
-      ctx.setTransform(shrink, 0, 0, shrink, centre.x * (1 - shrink), centre.y * (1 - shrink));
+      ctx.setTransform(shrinkX, 0, 0, shrink, centre.x * (1 - shrinkX), centre.y * (1 - shrink));
       ctx.drawImage(below, (belowBox.left - origin.left) * dpr, (belowBox.top - origin.top) * dpr);
       ctx.resetTransform();
       const color = style.getPropertyValue("--chosen").trim();
