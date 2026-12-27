@@ -84,10 +84,11 @@ export const SCENES: Record<Theme, Scene> = {
   },
 };
 
-/** Channels of a #rrggbb colour, 0–1. */
+/** Channels of a #rrggbb colour, 0–1. Also takes #rgb, which the CSS minifier writes where it can. */
 export function hexToRgb(hex: string): [number, number, number] {
-  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) throw new RangeError(`hexToRgb: expected #rrggbb, got "${hex}"`);
-  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+  const long = hex.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, "#$1$1$2$2$3$3");
+  if (!/^#[0-9a-f]{6}$/i.test(long)) throw new RangeError(`hexToRgb: expected #rrggbb or #rgb, got "${hex}"`);
+  return [1, 3, 5].map((i) => parseInt(long.slice(i, i + 2), 16) / 255) as [number, number, number];
 }
 
 function luminance(hex: string): number {

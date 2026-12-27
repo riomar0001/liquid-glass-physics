@@ -1,5 +1,5 @@
 import css from "./style.css?raw";
-import { contrastRatio, parseThemePref, resolveTheme, SCENES, type Theme } from "./theme";
+import { contrastRatio, hexToRgb, parseThemePref, resolveTheme, SCENES, type Theme } from "./theme";
 
 test("a stored preference is read only from the allowed values", () => {
   expect(parseThemePref("light")).toBe("light");
@@ -26,9 +26,13 @@ test("contrast ratio matches the WCAG reference values", () => {
   expect(contrastRatio("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
 });
 
-test("contrast rejects colours that are not #rrggbb", () => {
-  expect(() => contrastRatio("red", "#ffffff")).toThrow(RangeError);
-  expect(() => contrastRatio("#fff", "#ffffff")).toThrow(RangeError);
+test("a colour shortened by the CSS minifier reads the same", () => {
+  expect(hexToRgb("#fff")).toEqual(hexToRgb("#ffffff"));
+  expect(hexToRgb("#1aF")).toEqual(hexToRgb("#11aaff"));
+});
+
+test.each(["red", "", "#ffff", "#fffffff", "#ggg"])("%j is rejected as a colour", (text) => {
+  expect(() => hexToRgb(text)).toThrow(RangeError);
 });
 
 /** Custom properties declared in the first rule block that starts with selector. */
