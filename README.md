@@ -119,6 +119,10 @@ page lists them too:
 - The light: a band on the horizon at 1.6× white; the far edge reflects half of it.
 - The amount of dispersion: the default, 0.05, is about six times that of crown glass (about 0.008), so the
   fringes are easy to see. It uses three colours rather than a full spectrum, and keeps red's index at 1 or more.
+- The controls and sample components: short parts scale thickness and bezel down with their height, use half the
+  blur, and carry a stronger tint so labels stay readable. [`src/surface.ts`](src/surface.ts) draws them with the
+  same shader, on one canvas behind the real HTML controls. Glass on top of glass bends the backdrop, not the piece
+  below it.
 - The thin rim line drawn when the Fresnel equations are switched off, for comparison.
 
 ## Conclusion

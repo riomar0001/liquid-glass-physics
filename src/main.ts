@@ -2,10 +2,12 @@ import { drawBackground } from "./background";
 import { runChecks } from "./checks";
 import { CLEAR_TINT, createGlass, type GlassMaterial, type GlassPanel } from "./glass";
 import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt, tiltStartMode } from "./light";
+import { wireGallery } from "./gallery";
 import { typesetMath } from "./math";
 import { fresnel } from "./physics";
 import { fitShape, isShapeName, scaleShape, SHAPES, type ShapeName } from "./shape";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
+import { createSurface, type GlassSurface } from "./surface";
 import { parseThemePref, resolveTheme, SCENES, THEME_STORAGE_KEY, type Theme, type ThemePref } from "./theme";
 
 const KEY_STEP = 8;
@@ -30,6 +32,7 @@ const canvas = byId("glass", HTMLCanvasElement);
 const panelEl = byId("panel", HTMLDivElement);
 const message = byId("stage-message", HTMLParagraphElement);
 const form = byId("controls", HTMLFormElement);
+const gallery = byId("gallery", HTMLElement);
 const sizeInput = byId("size", HTMLInputElement);
 const sizeOut = byId("size-out", HTMLOutputElement);
 const inputs = {
@@ -115,6 +118,7 @@ function reshape(): void {
   if (!checked || !isShapeName(checked.value)) throw new Error(`main: no known shape selected (${checked?.value})`);
   shapeName = checked.value;
   sizeOut.value = `${readNumber(sizeInput)}%`;
+  gallery.style.setProperty("--size", String(readNumber(sizeInput) / 100));
   clampPanel();
   state.panel.x = cx - state.panel.w / 2;
   state.panel.y = cy - state.panel.h / 2;
@@ -132,10 +136,12 @@ function placePanelEl(): void {
 
 const background = document.createElement("canvas");
 let renderer: ReturnType<typeof createGlass> = null;
+let surfaces: GlassSurface[] = [];
 let frame = 0;
 
 function scheduleRender(): void {
   placePanelEl();
+  for (const s of surfaces) s.refresh();
   if (!renderer || frame) return;
   frame = requestAnimationFrame(() => {
     frame = 0;
@@ -341,6 +347,10 @@ async function start(): Promise<void> {
     message.hidden = false;
     panelEl.hidden = true;
   }
+  surfaces = [form, gallery]
+    .map((host) => createSurface(host, () => ({ material: state, theme })))
+    .filter((s) => s !== null);
+  wireGallery(gallery);
   state.panel.x = (stage.clientWidth - state.panel.w) / 2;
   state.panel.y = (stage.clientHeight - state.panel.h) / 2;
   clampPanel();

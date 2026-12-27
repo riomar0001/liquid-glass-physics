@@ -82,11 +82,12 @@
           </p>
         </section>
 
-        <form class="controls" id="controls" aria-label="Glass controls">
+        <div class="controls">
+        <form class="parts control-list" id="controls" aria-label="Glass controls">
           <fieldset class="group">
             <legend>Laws</legend>
-            <label class="check"><input type="checkbox" id="snell" checked /> <span>Snell's law <span class="hint">bends light at the rim</span></span></label>
-            <label class="check"><input type="checkbox" id="fresnel" checked /> <span>Fresnel equations <span class="hint">reflection and the rim highlight</span></span></label>
+            <label class="check"><span class="switch"><input type="checkbox" role="switch" id="snell" checked data-track /><span class="switch-thumb" data-glass></span></span> <span>Snell's law <span class="hint">bends light at the rim</span></span></label>
+            <label class="check"><span class="switch"><input type="checkbox" role="switch" id="fresnel" checked data-track /><span class="switch-thumb" data-glass></span></span> <span>Fresnel equations <span class="hint">reflection and the rim highlight</span></span></label>
           </fieldset>
 
           <fieldset class="group">
@@ -102,20 +103,20 @@
               <input type="range" id="dispersion" min="0" max="0.2" step="0.005" value="0.05" />
             </div>
             <div class="presets" role="group" aria-label="Material presets">
-              <button type="button" data-n="1">Air 1.00</button>
-              <button type="button" data-n="1.33">Water 1.33</button>
-              <button type="button" data-n="1.52">Crown glass 1.52</button>
-              <button type="button" data-n="1.77">Sapphire 1.77</button>
+              <button type="button" data-glass data-n="1">Air 1.00</button>
+              <button type="button" data-glass data-n="1.33">Water 1.33</button>
+              <button type="button" data-glass data-n="1.52">Crown glass 1.52</button>
+              <button type="button" data-glass data-n="1.77">Sapphire 1.77</button>
             </div>
           </fieldset>
 
           <fieldset class="group">
             <legend>Shape</legend>
             <div class="shape-options">
-              <label class="tile"><input type="radio" name="shape" value="rectangle" checked /><span class="glyph glyph-rectangle" aria-hidden="true"></span><span>Rectangle <span class="hint">panels</span></span></label>
-              <label class="tile"><input type="radio" name="shape" value="capsule" /><span class="glyph glyph-capsule" aria-hidden="true"></span><span>Capsule <span class="hint">tab bars</span></span></label>
-              <label class="tile"><input type="radio" name="shape" value="circle" /><span class="glyph glyph-circle" aria-hidden="true"></span><span>Circle <span class="hint">buttons</span></span></label>
-              <label class="tile"><input type="radio" name="shape" value="square" /><span class="glyph glyph-square" aria-hidden="true"></span><span>Square <span class="hint">app icons</span></span></label>
+              <label class="tile" data-glass><input type="radio" name="shape" value="rectangle" checked /><span class="glyph glyph-rectangle" aria-hidden="true"></span><span>Rectangle <span class="hint">panels</span></span></label>
+              <label class="tile" data-glass><input type="radio" name="shape" value="capsule" /><span class="glyph glyph-capsule" aria-hidden="true"></span><span>Capsule <span class="hint">tab bars</span></span></label>
+              <label class="tile" data-glass><input type="radio" name="shape" value="circle" /><span class="glyph glyph-circle" aria-hidden="true"></span><span>Circle <span class="hint">buttons</span></span></label>
+              <label class="tile" data-glass><input type="radio" name="shape" value="square" /><span class="glyph glyph-square" aria-hidden="true"></span><span>Square <span class="hint">app icons</span></span></label>
             </div>
             <div class="slider">
               <label for="size">Size</label>
@@ -146,7 +147,7 @@
               <input type="range" id="light" min="0" max="359" step="1" value="135" />
             </div>
             <div class="tilt" id="tilt-group" hidden>
-              <button type="button" id="tilt" aria-pressed="false">Move the light by tilting the phone</button>
+              <button type="button" id="tilt" data-glass aria-pressed="false">Move the light by tilting the phone</button>
               <p class="tilt-status" id="tilt-status" role="status"></p>
             </div>
           </fieldset>
@@ -160,8 +161,106 @@
             </div>
           </fieldset>
 
-          <button type="reset" class="reset">Reset all controls</button>
+          <button type="reset" class="reset" data-glass>Reset all controls</button>
         </form>
+        </div>
+
+        <section class="parts gallery" id="gallery" aria-labelledby="gallery-title">
+          <svg hidden>
+          <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" /></symbol>
+          <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4" /></symbol>
+          <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4.5h10v15l-5-4-5 4Z" /></symbol>
+          <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m15.5 15.5 4 4" /></symbol>
+          <symbol id="i-home" viewBox="0 0 24 24"><path d="m4.5 11 7.5-6.5L19.5 11v8.5h-5v-5h-5v5h-5Z" /></symbol>
+          <symbol id="i-library" viewBox="0 0 24 24"><path d="M5.5 5v14M10 5v14M14 5.5l4.5 13.5" /></symbol>
+          <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c1-3.5 3.7-5 7-5s6 1.5 7 5" /></symbol>
+          <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" /><path d="M12 4v1.5M12 18.5V20M4 12h1.5M18.5 12H20M6.3 6.3l1.1 1.1M16.6 16.6l1.1 1.1M6.3 17.7l1.1-1.1M16.6 7.4l1.1-1.1" /></symbol>
+          <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5Z" fill="currentColor" /></symbol>
+          <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.5" /></symbol>
+          <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" /></symbol>
+          <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" /></symbol>
+          </svg>
+          <header class="gallery-head">
+            <h2 id="gallery-title">Components</h2>
+            <p>The same shader draws every part here. Law, material, glass, light, blur and size settings change them all; Shape changes only the large panel.</p>
+          </header>
+          <div class="gallery-col">
+            <div class="part">
+              <h3>Player</h3>
+              <div class="card player" data-glass>
+                <span class="artwork" aria-hidden="true"></span>
+                <div class="player-title"><strong>Angle of Incidence</strong><span class="hint">Snell &amp; Fresnel</span></div>
+                <button type="button" class="round" aria-pressed="false" aria-label="Play" data-glass><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg></button>
+                <input type="range" class="scrubber" id="position" style="--played: 0.363" min="0" max="215" step="1" value="78" data-format="time" aria-label="Position" aria-valuetext="1:18" />
+                <output for="position">1:18</output><span class="player-length">3:35</span>
+              </div>
+            </div>
+            <div class="part">
+              <h3>Tab bar</h3>
+              <div class="segments tabs" role="radiogroup" aria-label="Sample tabs" data-glass>
+                <span class="indicator" data-glass></span>
+                <label><input type="radio" name="tab" checked /><svg class="icon" aria-hidden="true"><use href="#i-home" /></svg><span>Home</span></label>
+                <label><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span>Search</span></label>
+                <label><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-library" /></svg><span>Library</span></label>
+                <label><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-user" /></svg><span>Profile</span></label>
+              </div>
+            </div>
+            <div class="part">
+              <h3>Search field</h3>
+              <label class="field" data-glass><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><input type="search" placeholder="Search" aria-label="Sample search" /></label>
+            </div>
+            <div class="part">
+              <h3>Notification</h3>
+              <div class="card notice" data-glass>
+                <span class="app-icon" data-glass><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg></span>
+                <div><strong>Light Lab</strong><span class="hint">Your prism arrived. Point it at the sun.</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="gallery-col">
+            <div class="part">
+              <h3>Buttons</h3>
+              <div class="button-row">
+                <button type="button" class="pill" aria-pressed="true" data-glass>Shuffle</button>
+                <button type="button" class="round" aria-pressed="true" aria-label="Like" data-glass><svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg></button>
+                <button type="button" class="round" aria-pressed="false" aria-label="Save" data-glass><svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg></button>
+                <button type="button" class="round" aria-pressed="false" aria-label="Notify me" data-glass><svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg></button>
+              </div>
+            </div>
+            <div class="part">
+              <h3>Segmented control</h3>
+              <div class="segments" role="radiogroup" aria-label="Sample range" data-glass>
+                <span class="indicator" data-glass></span>
+                <label><input type="radio" name="range" checked /><span>Day</span></label>
+                <label><input type="radio" name="range" /><span>Week</span></label>
+                <label><input type="radio" name="range" /><span>Month</span></label>
+              </div>
+            </div>
+            <div class="part">
+              <h3>Slider</h3>
+              <div class="slider level">
+                <label for="brightness"><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg>Brightness</label>
+                <output for="brightness">70%</output>
+                <input type="range" id="brightness" min="0" max="100" step="1" value="70" data-format="percent" />
+              </div>
+            </div>
+            <div class="part">
+              <h3>Switches and stepper</h3>
+              <div class="rows">
+                <label class="row"><span>Wi-Fi</span><span class="switch"><input type="checkbox" role="switch" checked data-track /><span class="switch-thumb" data-glass></span></span></label>
+                <label class="row"><span>Low power</span><span class="switch"><input type="checkbox" role="switch" data-track /><span class="switch-thumb" data-glass></span></span></label>
+                <div class="row">
+                  <span id="guests">Guests</span>
+                  <div class="stepper" role="group" aria-labelledby="guests" data-min="0" data-max="9">
+                    <button type="button" class="round" data-step="-1" aria-label="Fewer" data-glass><svg class="icon" aria-hidden="true"><use href="#i-minus" /></svg></button>
+                    <output aria-live="polite">2</output>
+                    <button type="button" class="round" data-step="1" aria-label="More" data-glass><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <div class="paper">
@@ -345,6 +444,10 @@
             The amount of dispersion. The default, 0.05, is about six times that of crown glass (about 0.008), so the
             fringes are easy to see. The shader splits light into three colours rather than a full spectrum, and keeps
             red's index at 1 or more.
+          </li>
+          <li>
+            The controls and components. Short parts use a thinner glass and a narrower bezel in proportion to their
+            height, half the blur, and a stronger tint so their labels stay readable.
           </li>
           <li>The thin rim line shown when the Fresnel equations are off.</li>
         </ul>

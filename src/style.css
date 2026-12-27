@@ -12,6 +12,14 @@
   --surface: #ffffff;
   --chip: rgb(243 246 248 / 0.88);
   --shadow: rgb(20 33 43 / 0.12);
+  --on-cobalt: #ffffff;
+  /* Small glass parts: the colour in the glass and how much of it covers what is seen through. */
+  --glass: #ffffff;
+  --glass-amount: 0.3;
+  --thumb-amount: 0.65;
+  --track: rgb(20 33 43 / 0.24);
+  --lift: 0 0 0 1px rgb(20 33 43 / 0.1), 0 1px 2px rgb(20 33 43 / 0.08), 0 4px 12px rgb(20 33 43 / 0.1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --gutter: 1.5rem;
   color-scheme: light;
@@ -30,6 +38,12 @@
   --surface: #151c21;
   --chip: rgb(15 21 25 / 0.82);
   --shadow: rgb(0 0 0 / 0.45);
+  --on-cobalt: #0f1519;
+  --glass: #151c21;
+  --glass-amount: 0.3;
+  --thumb-amount: 0.8;
+  --track: rgb(230 237 242 / 0.26);
+  --lift: 0 0 0 1px rgb(255 255 255 / 0.1), 0 4px 12px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
 
@@ -89,14 +103,13 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 /* Workbench: the glass stays in view while every control changes it. */
 .workbench {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 21rem;
+  grid-template-columns: minmax(0, 1fr) 22rem;
   gap: 2rem;
   align-items: start;
 }
 
 .stage {
-  position: sticky;
-  top: 1rem;
+  position: relative;
   height: min(calc(100svh - 2rem), 46rem);
   min-height: 24rem;
   border-radius: 20px;
@@ -153,6 +166,56 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   font-size: 0.95rem;
 }
 
+/*
+ * Parts: a surface whose controls are glass. src/surface.ts draws [data-glass], [data-track] and range inputs on a
+ * canvas behind the real elements and adds .glassy; without WebGL2 the plain fills below stay.
+ */
+.parts {
+  position: relative;
+  isolation: isolate;
+  background: var(--bench);
+  --ink-soft: #2f3d48;
+  --tint: var(--glass);
+  --tint-amount: var(--glass-amount);
+  --fill: var(--cobalt);
+}
+:root[data-theme="dark"] .parts { --ink-soft: #c3cfd8; }
+.surface-canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+
+.parts button { font: inherit; color: var(--ink); border: 0; cursor: pointer; }
+.parts [data-glass] { background: var(--surface); box-shadow: var(--lift); }
+.parts [data-track] { background: var(--track); }
+.glassy [data-glass], .glassy [data-track] { background: transparent; }
+.glassy :is(button, .tile)[data-glass]:hover { background: rgb(255 255 255 / 0.16); }
+.glassy :is(button, .tile)[data-glass]:active { background: rgb(20 33 43 / 0.1); }
+:root[data-theme="dark"] .glassy :is(button, .tile)[data-glass]:hover { background: rgb(255 255 255 / 0.08); }
+.parts button[aria-disabled="true"] { cursor: default; }
+.parts button[aria-disabled="true"] .icon { opacity: 0.4; }
+
+.parts input[type="range"] { width: 100%; height: 2rem; margin: 0; font: inherit; accent-color: var(--cobalt); cursor: pointer; border-radius: 999px; }
+.parts input[type="range"]:disabled { cursor: default; --fill: var(--track); }
+.glassy input[type="range"]:not(.scrubber) { appearance: none; background: transparent; --tint: #ffffff; --tint-amount: var(--thumb-amount); }
+/* The canvas draws the visible thumb; these only take the pointer. One rule per engine: an unknown selector drops the whole list. */
+.glassy input[type="range"]:not(.scrubber)::-webkit-slider-thumb { appearance: none; width: 2.25em; height: 1.5em; border: 0; border-radius: 999px; background: transparent; box-shadow: var(--lift); }
+.glassy input[type="range"]:not(.scrubber)::-moz-range-thumb { width: 2.25em; height: 1.5em; border: 0; border-radius: 999px; background: transparent; box-shadow: var(--lift); }
+
+.switch { position: relative; display: inline-block; flex: none; width: 3.5em; height: 1.75em; }
+.switch input { appearance: none; display: block; width: 100%; height: 100%; margin: 0; border-radius: 999px; cursor: pointer; }
+.switch input:checked { --track: var(--cobalt); }
+.switch-thumb {
+  position: absolute;
+  top: 0.175em;
+  left: 0.175em;
+  width: 2.1em;
+  height: 1.4em;
+  border-radius: 999px;
+  pointer-events: none;
+  transition: transform 220ms var(--ease-out);
+  --tint: #ffffff;
+  --tint-amount: var(--thumb-amount);
+}
+.switch input:checked + .switch-thumb { transform: translateX(1.05em); }
+
 /* Controls: one column of groups, ordered from the physics to the look. */
 .controls {
   position: sticky;
@@ -160,25 +223,23 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   max-height: min(calc(100svh - 2rem), 46rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 0.75rem 0.5rem 0.25rem;
+  border-radius: 20px;
   scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
   font-size: 0.9375rem;
 }
-
+.control-list { padding: 1.25rem; border-radius: inherit; }
 .group {
   border: 0;
   margin: 0;
-  padding: 1.1rem 0 1.25rem;
+  padding: 0 0 2rem;
   display: grid;
   gap: 0.9rem;
-  border-top: 1px solid var(--rule);
 }
-.group:first-child { border-top: 0; padding-top: 0; }
 .group legend {
   float: left;
   width: 100%;
   padding: 0;
-  margin-bottom: 0.1rem;
   font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -187,71 +248,52 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 .check {
   display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 0.65rem;
-  align-items: start;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  align-items: center;
   min-height: 2.75rem;
   cursor: pointer;
+  line-height: 1.35;
 }
-.check input { width: 1.15rem; height: 1.15rem; margin: 0.15rem 0 0; accent-color: var(--cobalt); }
-.hint { display: block; color: var(--ink-soft); font-size: 0.8125rem; }
+.check .switch { order: 1; }
+.hint { display: block; color: var(--ink-soft); font-size: 0.8125em; }
 
-.slider { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; align-items: center; }
-.slider label { font-weight: 500; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: center; }
+.slider label { font-weight: 500; line-height: 1.35; }
 .slider output { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
-.slider input {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-height: 1.75rem;
-  margin: 0;
-  accent-color: var(--cobalt);
-}
-.slider input:disabled { opacity: 0.45; }
+.slider input { grid-column: 1 / -1; }
 
-.presets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-
+.presets { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .presets button,
 .tilt button,
 .reset {
-  font: inherit;
   font-size: 0.875rem;
   min-height: 2.5rem;
-  padding: 0.4rem 0.85rem;
-  border: 1px solid var(--rule);
+  padding: 0.4rem 0.9rem;
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
 }
-.presets button:hover,
-.tilt button:hover,
-.reset:hover { border-color: var(--ink-soft); }
-.presets button[aria-pressed="true"],
-.tilt button[aria-pressed="true"] { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-tint); }
+:is(.presets, .tilt) button[aria-pressed="true"],
+.tile:has(input:checked) { --tint: var(--cobalt); --tint-amount: 0.22; box-shadow: 0 0 0 2px var(--cobalt); }
+:root:not([data-theme="dark"]) .parts:not(.glassy) :is([aria-pressed="true"], .tile:has(input:checked)) { background: var(--cobalt-tint); }
 
-.shape-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.shape-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .tile {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  min-height: 3.25rem;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--surface);
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 16px;
   cursor: pointer;
   line-height: 1.25;
 }
-.tile:hover { border-color: var(--ink-soft); }
 .tile input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-.tile:has(input:checked) { border-color: var(--cobalt); background: var(--cobalt-tint); box-shadow: inset 0 0 0 1px var(--cobalt); }
-.tile:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 2px; }
-.tile .hint { font-size: 0.75rem; }
+.tile:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 4px; }
 
 .glyph { flex: none; width: 1.75rem; display: grid; place-items: center; color: var(--ink-soft); }
 .glyph::before { content: ""; display: block; border: 2px solid currentColor; }
-.tile:has(input:checked) .glyph { color: var(--cobalt); }
+.tile:has(input:checked) .glyph { color: var(--ink); }
 .glyph-rectangle::before { width: 1.6rem; height: 1rem; border-radius: 0.3rem; }
 .glyph-capsule::before { width: 1.6rem; height: 0.75rem; border-radius: 999px; }
 .glyph-circle::before { width: 1.1rem; height: 1.1rem; border-radius: 50%; }
@@ -262,7 +304,93 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .tilt-status { margin: 0; font-size: 0.8125rem; color: var(--ink-soft); }
 .tilt-status:empty { display: none; }
 
-.reset { margin-top: 0.25rem; }
+/* Gallery: sized in em, so the Size control scales every component from one number. */
+.gallery {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
+  gap: 2.25rem 3rem;
+  align-items: start;
+  padding: 2.25rem;
+  border-radius: 20px;
+}
+.workbench > .controls { grid-row: 1 / span 2; grid-column: 2; }
+.gallery-head { grid-column: 1 / -1; }
+.gallery-head p { margin: 0; color: var(--ink-soft); }
+.gallery-col { display: grid; gap: 2em; min-width: 0; font-size: calc(var(--size, 1) * 1rem); line-height: 1.35; }
+.part { min-width: 0; }
+.part h3 { margin: 0 0 0.75rem; font-size: 0.875rem; font-weight: 500; color: var(--ink-soft); }
+.icon { flex: none; width: 1.375em; height: 1.375em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.card { border-radius: 1.75em; padding: 1.1em; }
+.round { display: grid; place-items: center; width: 2.75em; height: 2.75em; padding: 0; border-radius: 999px; }
+.parts .pill { min-height: 2.75em; padding: 0 1.5em; border-radius: 999px; font-weight: 600; }
+.parts .pill[aria-pressed="true"] { color: var(--on-cobalt); --tint: var(--cobalt); --tint-amount: 0.92; }
+.parts:not(.glassy) .pill[aria-pressed="true"] { background: var(--cobalt); }
+.button-row { display: flex; flex-wrap: wrap; gap: 0.75em; }
+.round[aria-pressed="true"]:not(.player *) { --tint: var(--cobalt); --tint-amount: 0.22; }
+.round[aria-pressed="true"]:not(.player *) .icon { fill: currentColor; }
+
+.player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5em 0.75em; align-items: center; }
+.artwork { width: 3em; height: 3em; border-radius: 0.75em; background: linear-gradient(115deg, #f2b705, #c2417a 38%, #2d5bd7 68%, #1b9c85); }
+.player-title { overflow-wrap: anywhere; }
+.player-title strong { display: block; font-weight: 600; letter-spacing: -0.01em; }
+.player input { grid-column: 1 / -1; }
+/* A thumbless scrubber, drawn in CSS because it sits on glass. */
+.parts input.scrubber {
+  appearance: none;
+  background: linear-gradient(to right, var(--ink) calc(var(--played) * 100%), var(--track) 0) center / 100% 0.4em no-repeat;
+  border-radius: 0.2em;
+}
+.scrubber::-webkit-slider-thumb { appearance: none; width: 1px; height: 2rem; opacity: 0; }
+.scrubber::-moz-range-thumb { width: 1px; height: 2rem; border: 0; opacity: 0; }
+.player output, .player-length { font-size: 0.8125em; font-variant-numeric: tabular-nums; }
+.player-length { grid-column: 3; text-align: right; }
+.player button[aria-pressed="false"] .icon:last-child,
+.player button[aria-pressed="true"] .icon:first-child { display: none; }
+
+.segments { --n: 3; --i: 0; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0.3em; border-radius: 999px; }
+.tabs { --n: 4; }
+.segments:has(label:nth-of-type(2) input:checked) { --i: 1; }
+.segments:has(label:nth-of-type(3) input:checked) { --i: 2; }
+.segments:has(label:nth-of-type(4) input:checked) { --i: 3; }
+.indicator {
+  position: absolute;
+  inset: 0.3em auto 0.3em 0.3em;
+  width: calc((100% - 0.6em) / var(--n));
+  border-radius: 999px;
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 260ms var(--ease-out);
+  --tint-amount: 0.6;
+}
+:root[data-theme="dark"] .indicator { --tint: #ffffff; --tint-amount: 0.16; }
+.parts:not(.glassy) .indicator { background: var(--cobalt-tint); }
+.segments label { position: relative; display: grid; place-items: center; align-content: center; gap: 0.1em; min-height: 2.5em; font-size: 0.9375em; font-weight: 500; cursor: pointer; }
+.tabs label { min-height: 4em; font-size: 0.8125em; }
+.tabs .icon { width: 1.75em; height: 1.75em; }
+.segments input { position: absolute; pointer-events: none; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.segments label:has(input:checked) { font-weight: 600; }
+.segments label:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: -2px; border-radius: 999px; }
+
+.field { display: flex; align-items: center; gap: 0.6em; min-height: 2.75em; padding: 0 1em; border-radius: 999px; cursor: text; }
+.field input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: none; border: 0; outline: 0; }
+.field input::placeholder { color: var(--ink-soft); opacity: 1; }
+.field:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+.notice { display: flex; align-items: center; gap: 0.9em; }
+.notice strong { font-weight: 600; }
+.app-icon { flex: none; display: grid; place-items: center; width: 3em; height: 3em; border-radius: 0.8em; }
+
+.level label { display: flex; align-items: center; gap: 0.5em; }
+.rows { display: grid; gap: 0.5em; }
+.row { display: flex; align-items: center; justify-content: space-between; min-height: 2.75em; font-weight: 500; }
+label.row { cursor: pointer; }
+.stepper { display: flex; align-items: center; gap: 0.5em; }
+.stepper output { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-thumb, .indicator { transition: none; }
+}
 
 /* The paper: figures, checks and limits, read after experimenting. */
 .paper { margin-top: 4rem; max-width: 64rem; }
@@ -331,7 +459,7 @@ td.num { font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: now
 .credits p { color: var(--ink-soft); }
 
 @media (max-width: 1024px) {
-  .workbench { grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.5rem; }
+  .workbench { grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; }
 }
 
 /* Phones and narrow tablets: the glass sticks to the top and the controls scroll beneath it. */
@@ -339,8 +467,10 @@ td.num { font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: now
   :root { --gutter: 1rem; }
   main { padding-top: 1.75rem; }
   .workbench { grid-template-columns: 1fr; gap: 1.25rem; }
-  .controls { position: static; max-height: none; overflow: visible; padding: 0; }
+  .workbench > .controls { position: static; grid-area: auto; max-height: none; }
+  .gallery { z-index: 3; padding: 1.5rem 1.25rem; box-shadow: 0 0 0 var(--gutter) var(--paper); }
   .stage {
+    position: sticky;
     top: 0;
     z-index: 2;
     height: 46svh;

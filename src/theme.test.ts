@@ -1,5 +1,6 @@
+import { BLOBS } from "./background";
 import css from "./style.css?raw";
-import { contrastRatio, parseThemePref, resolveTheme, SCENES, type Theme } from "./theme";
+import { contrastRatio, hexToRgb, parseThemePref, resolveTheme, SCENES, type Theme } from "./theme";
 
 test("a stored preference is read only from the allowed values", () => {
   expect(parseThemePref("light")).toBe("light");
@@ -40,6 +41,11 @@ function tokens(selector: string): Record<string, string> {
 }
 
 const PAGE: Record<Theme, Record<string, string>> = { light: tokens(":root"), dark: tokens(':root[data-theme="dark"]') };
+const PARTS: Record<Theme, Record<string, string>> = { light: tokens(".parts"), dark: tokens(':root[data-theme="dark"] .parts') };
+
+function mix(over: number[], alpha: number, under: number[]): string {
+  return "#" + over.map((c, i) => Math.round(c * alpha + (under[i] ?? Number.NaN) * (1 - alpha)).toString(16).padStart(2, "0")).join("");
+}
 
 describe.each(["light", "dark"] as const)("%s theme", (theme) => {
   const t = PAGE[theme];
@@ -47,6 +53,15 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
   test.each(["ink", "ink-soft", "cobalt", "pass", "fail"])("--%s text meets WCAG AA (4.5:1) on paper and surface", (name) => {
     for (const bg of ["paper", "surface"]) {
       expect(contrastRatio(t[name] ?? "missing", t[bg] ?? "missing")).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test("text on the glass controls meets 4.5:1 at the centre of every colour field", () => {
+    const { bench, blobAlpha } = SCENES[theme].partsBackdrop;
+    const under = hexToRgb(bench).map((c) => c * 255);
+    for (const blob of BLOBS) {
+      const bg = mix(blob.color.split(",").map(Number), blobAlpha, under);
+      for (const text of [t.ink, PARTS[theme]["ink-soft"]]) expect(contrastRatio(text ?? "missing", bg)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
