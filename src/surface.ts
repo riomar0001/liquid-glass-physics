@@ -23,7 +23,11 @@ const GEL_MAX = 0.4;
 const SWITCH_TRAVEL_MS = 500;
 
 /** What the glass is made of now, and the picture behind it; key changes whenever paint would draw something new. */
-export type SurfaceScene = { material: GlassMaterial; key: string; paint(canvas: HTMLCanvasElement, dpr: number): void };
+export type SurfaceScene = {
+  material: GlassMaterial;
+  key: string;
+  paint(canvas: HTMLCanvasElement, dpr: number): void;
+};
 export type GlassSurface = { refresh(): void };
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -36,12 +40,18 @@ export function partScale(w: number, h: number): number {
 
 /** Centre of a range thumb from the input's left edge, placed as browsers place it: the thumb never overhangs. */
 export function thumbCentre(value: number, min: number, max: number, width: number, thumbWidth: number): number {
-  if (!(max > min && value >= min && value <= max)) throw new RangeError(`thumbCentre: ${value} is outside ${min}–${max}`);
+  if (!(max > min && value >= min && value <= max))
+    throw new RangeError(`thumbCentre: ${value} is outside ${min}–${max}`);
   return thumbWidth / 2 + ((value - min) / (max - min)) * (width - thumbWidth);
 }
 
 /** Moves the trailing edge towards the leading one and returns it with the stretch between them, 0 at rest. */
-export function gelStep(trailing: number, leading: number, elapsedMs: number, size: number): { trailing: number; stretch: number } {
+export function gelStep(
+  trailing: number,
+  leading: number,
+  elapsedMs: number,
+  size: number,
+): { trailing: number; stretch: number } {
   if (!(elapsedMs >= 0 && size > 0)) throw new RangeError(`gelStep: bad elapsed ${elapsedMs} or size ${size}`);
   const next = leading + (trailing - leading) * Math.exp(-elapsedMs / GEL_CATCH_UP_MS);
   const gap = Math.abs(leading - next);
@@ -58,11 +68,17 @@ function readFraction(style: CSSStyleDeclaration, name: string, fallback: number
 }
 
 /** Everything about a piece of glass but its place, from its CSS. Lifting it clears it; --lit fills it with light. */
-function readFinish(style: CSSStyleDeclaration): Pick<GlassPanel, "tint" | "clarity" | "presence" | "zoom"> & { lift: number } {
+function readFinish(
+  style: CSSStyleDeclaration,
+): Pick<GlassPanel, "tint" | "clarity" | "presence" | "zoom"> & { lift: number } {
   const lift = readFraction(style, "--lift", 0);
   const lit = readFraction(style, "--lit", 0);
   const amount = readFraction(style, "--tint-amount", 0) * (1 - lift);
-  const [r, g, b] = hexToRgb(style.getPropertyValue("--tint").trim()).map((c) => c + (1 - c) * lit) as [number, number, number];
+  const [r, g, b] = hexToRgb(style.getPropertyValue("--tint").trim()).map((c) => c + (1 - c) * lit) as [
+    number,
+    number,
+    number,
+  ];
   return {
     lift,
     tint: [r, g, b, amount + (1 - amount) * lit],
@@ -110,7 +126,9 @@ export function createSurface(host: HTMLElement, scene: () => SurfaceScene): Gla
     });
   };
   const glow = trackGlow(host, refresh);
-  const lenses = [...host.querySelectorAll<HTMLElement>(".segments")].map((bar) => createLens(bar, refresh)).filter((l) => l !== null);
+  const lenses = [...host.querySelectorAll<HTMLElement>(".segments")]
+    .map((bar) => createLens(bar, refresh))
+    .filter((l) => l !== null);
 
   /** How far a thumb is stretched along its track in this frame. */
   const gel = (el: HTMLElement, centre: number, size: number, elapsedMs: number): number => {
@@ -128,7 +146,9 @@ export function createSurface(host: HTMLElement, scene: () => SurfaceScene): Gla
   const collectParts = (origin: DOMRect, elapsedMs: number): { tracks: Track[]; panels: GlassPanel[] } => {
     const tracks: Track[] = [];
     const panels: GlassPanel[] = [];
-    for (const el of host.querySelectorAll<HTMLElement>('[data-glass], [data-track], input[type="range"]:not(.scrubber)')) {
+    for (const el of host.querySelectorAll<HTMLElement>(
+      '[data-glass], [data-track], input[type="range"]:not(.scrubber)',
+    )) {
       if (el.closest(".parts") !== host) continue;
       const box = el.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
@@ -153,7 +173,15 @@ export function createSurface(host: HTMLElement, scene: () => SurfaceScene): Gla
           tracks.push({ ...track, w: rect.w, colors: [style.getPropertyValue("--track")] });
           tracks.push({ ...track, w: centre, colors: [style.getPropertyValue("--fill")] });
         }
-        panels.push({ x: rect.x + centre - w / 2, y: rect.y + (rect.h - h) / 2, w, h, radius: h / 2, scale: partScale(w, h), ...finish });
+        panels.push({
+          x: rect.x + centre - w / 2,
+          y: rect.y + (rect.h - h) / 2,
+          w,
+          h,
+          radius: h / 2,
+          scale: partScale(w, h),
+          ...finish,
+        });
         continue;
       }
 
@@ -213,9 +241,13 @@ export function createSurface(host: HTMLElement, scene: () => SurfaceScene): Gla
     // A dragged switch is a lens already and only has to turn solid.
     if (e.target.closest("[data-side]")) return;
     const thumb = e.target.parentElement?.querySelector(":scope > .switch-thumb");
-    thumb?.animate([{}, { "--lift": 1, offset: 0.3 }, { "--lift": 1, offset: 0.6 }, { "--lift": 0 }], { duration: SWITCH_TRAVEL_MS, easing: "ease-out" });
+    thumb?.animate([{}, { "--lift": 1, offset: 0.3 }, { "--lift": 1, offset: 0.6 }, { "--lift": 0 }], {
+      duration: SWITCH_TRAVEL_MS,
+      easing: "ease-out",
+    });
   });
-  for (const type of ["input", "change", "click", "transitionrun", "animationstart"]) host.addEventListener(type, refresh);
+  for (const type of ["input", "change", "click", "transitionrun", "animationstart"])
+    host.addEventListener(type, refresh);
   new ResizeObserver(draw).observe(host);
   new IntersectionObserver(
     ([entry]) => {

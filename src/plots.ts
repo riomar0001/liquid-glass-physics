@@ -3,11 +3,27 @@ import type { PlotColors } from "./theme";
 
 const SAMPLES = 180;
 
-type Frame = { ctx: CanvasRenderingContext2D; x: (v: number) => number; y: (v: number) => number; w: number; h: number };
+type Frame = {
+  ctx: CanvasRenderingContext2D;
+  x: (v: number) => number;
+  y: (v: number) => number;
+  w: number;
+  h: number;
+};
 
 const PAD = { left: 52, right: 16, top: 16, bottom: 40 };
 
-function frame(canvas: HTMLCanvasElement, colors: PlotColors, xMax: number, yMax: number, xLabel: string, yLabel: string, xTicks: number[], yTicks: number[], fmtY: (v: number) => string): Frame {
+function frame(
+  canvas: HTMLCanvasElement,
+  colors: PlotColors,
+  xMax: number,
+  yMax: number,
+  xLabel: string,
+  yLabel: string,
+  xTicks: number[],
+  yTicks: number[],
+  fmtY: (v: number) => string,
+): Frame {
   const dpr = window.devicePixelRatio || 1;
   const cssW = canvas.clientWidth || canvas.width;
   const cssH = (cssW * 300) / 520;
@@ -72,17 +88,43 @@ function niceMax(v: number): number {
   return 10 * step;
 }
 
-export function drawShiftPlot(canvas: HTMLCanvasElement, bezel: number, thickness: number, n: number, colors: PlotColors): void {
+export function drawShiftPlot(
+  canvas: HTMLCanvasElement,
+  bezel: number,
+  thickness: number,
+  n: number,
+  colors: PlotColors,
+): void {
   const points: [number, number][] = [];
   for (let k = 0; k <= SAMPLES; k++) points.push([(k / SAMPLES) * 100, bezelShift(k / SAMPLES, bezel, thickness, n)]);
   const peak = Math.max(...points.map(([, s]) => s));
   const yMax = niceMax(peak * 1.1);
-  const f = frame(canvas, colors, 100, yMax, "Position across the bezel (% from outer edge)", "Shift (px)", [0, 25, 50, 75, 100], [0, yMax / 2, yMax], (v) => v.toFixed(yMax < 2 ? 1 : 0));
+  const f = frame(
+    canvas,
+    colors,
+    100,
+    yMax,
+    "Position across the bezel (% from outer edge)",
+    "Shift (px)",
+    [0, 25, 50, 75, 100],
+    [0, yMax / 2, yMax],
+    (v) => v.toFixed(yMax < 2 ? 1 : 0),
+  );
   curve(f, points, colors.cobalt);
 }
 
 export function drawFresnelPlot(canvas: HTMLCanvasElement, n: number, colors: PlotColors): void {
-  const f = frame(canvas, colors, 90, 1, "Angle of incidence (°)", "Reflectance", [0, 15, 30, 45, 60, 75, 90], [0, 0.25, 0.5, 0.75, 1], (v) => v.toFixed(2));
+  const f = frame(
+    canvas,
+    colors,
+    90,
+    1,
+    "Angle of incidence (°)",
+    "Reflectance",
+    [0, 15, 30, 45, 60, 75, 90],
+    [0, 0.25, 0.5, 0.75, 1],
+    (v) => v.toFixed(2),
+  );
   const rs: [number, number][] = [];
   const rp: [number, number][] = [];
   const r: [number, number][] = [];
@@ -112,7 +154,11 @@ export function drawFresnelPlot(canvas: HTMLCanvasElement, n: number, colors: Pl
   ctx.textBaseline = "top";
   ctx.fillText(`Brewster ${brewster.toFixed(1)}°`, f.x(brewster) + 6, f.y(1) + 4);
 
-  const legend: [string, string][] = [["R (unpolarised)", colors.cobalt], ["Rs", colors.teal], ["Rp", colors.magenta]];
+  const legend: [string, string][] = [
+    ["R (unpolarised)", colors.cobalt],
+    ["Rs", colors.teal],
+    ["Rp", colors.magenta],
+  ];
   legend.forEach(([label, color], i) => {
     const lx = f.x(4);
     const ly = f.y(0.92) + i * 18;

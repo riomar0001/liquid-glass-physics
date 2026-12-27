@@ -28,7 +28,8 @@ export type Motion = { x: number; v: number };
 
 /** Moves x towards target on a damped spring for elapsedMs, in small fixed steps so frame rate does not change it. */
 export function springStep({ x, v }: Motion, target: number, spring: typeof SETTLE, elapsedMs: number): Motion {
-  if (!(elapsedMs >= 0 && [x, v, target].every(Number.isFinite))) throw new RangeError(`springStep: bad input ${x}, ${v}, ${target}, ${elapsedMs}`);
+  if (!(elapsedMs >= 0 && [x, v, target].every(Number.isFinite)))
+    throw new RangeError(`springStep: bad input ${x}, ${v}, ${target}, ${elapsedMs}`);
   let left = Math.min(elapsedMs, MAX_FRAME_MS);
   while (left > 0) {
     const dt = Math.min(left, SPRING_STEP_MS) / 1000;
@@ -201,7 +202,9 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
       if (pointer === null) target = chosen();
       const still = reducedMotion.matches;
       const spring = pointer === null ? SETTLE : FOLLOW;
-      motion = still ? { x: pointer === null ? target : Math.round(target), v: 0 } : springStep(motion, target, spring, elapsedMs);
+      motion = still
+        ? { x: pointer === null ? target : Math.round(target), v: 0 }
+        : springStep(motion, target, spring, elapsedMs);
       const pull = Math.min(MAX_STRETCH, Math.abs(motion.v) * STRETCH_PER_SPEED);
       shape = still ? { x: 0, v: 0 } : springStep(shape, pull, GEL, elapsedMs);
       const travelling = Math.abs(motion.x - target) > 0.004 || Math.abs(motion.v) > 0.04;
@@ -209,7 +212,12 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
       const wobbling = Math.abs(shape.x - pull) > 0.003 || Math.abs(shape.v) > 0.03;
       if (!travelling && !wobbling) shape = { x: 0, v: 0 };
       const moving = travelling || wobbling || bar.classList.contains("lifted");
-      if (pointer === null && Math.abs(motion.x - target) <= FLATTEN_WITHIN && performance.now() - liftedAt >= MIN_LIFT_MS) bar.classList.remove("lifted");
+      if (
+        pointer === null &&
+        Math.abs(motion.x - target) <= FLATTEN_WITHIN &&
+        performance.now() - liftedAt >= MIN_LIFT_MS
+      )
+        bar.classList.remove("lifted");
       indicator.style.setProperty("--x", motion.x.toFixed(4));
       indicator.style.setProperty("--stretch", Math.min(MAX_STRETCH, Math.max(-MAX_SQUASH, shape.x)).toFixed(4));
 

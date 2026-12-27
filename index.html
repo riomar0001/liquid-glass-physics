@@ -5,20 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Liquid Glass from Snell's Law and Fresnel Equations</title>
     <meta name="author" content="Mario Inguito et al." />
-    <meta name="description" content="Drag a live Liquid Glass panel drawn in WebGL2 from Snell's law and the Fresnel equations. See the formulas behind it, each checked in your browser." />
+    <meta
+      name="description"
+      content="Drag a live Liquid Glass panel drawn in WebGL2 from Snell's law and the Fresnel equations. See the formulas behind it, each checked in your browser."
+    />
     <link rel="canonical" href="https://lgp.riomar.dev/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="robots" content="max-image-preview:large" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Liquid Glass Physics" />
     <meta property="og:title" content="Liquid Glass from Snell's Law and Fresnel Equations" />
-    <meta property="og:description" content="Drag a live Liquid Glass panel drawn in WebGL2 from Snell's law and the Fresnel equations. See the formulas behind it, each checked in your browser." />
+    <meta
+      property="og:description"
+      content="Drag a live Liquid Glass panel drawn in WebGL2 from Snell's law and the Fresnel equations. See the formulas behind it, each checked in your browser."
+    />
     <meta property="og:url" content="https://lgp.riomar.dev/" />
     <meta property="og:image" content="https://lgp.riomar.dev/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A clear glass panel over graph paper and optics formulas. Its bright rim bends the grid lines and letters behind it." />
+    <meta
+      property="og:image:alt"
+      content="A clear glass panel over graph paper and optics formulas. Its bright rim bends the grid lines and letters behind it."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
       {
@@ -65,19 +74,32 @@
             <label><input type="radio" name="theme" value="dark" />Dark</label>
           </fieldset>
         </div>
-        <h1>A Physics-Based Approach to Reproducing Apple's Liquid Glass Visual Effects Using Snell's Law and Fresnel Equations</h1>
+        <h1>
+          A Physics-Based Approach to Reproducing Apple's Liquid Glass Visual Effects Using Snell's Law and Fresnel
+          Equations
+        </h1>
         <p>
-          The glass below bends and reflects light with Snell's law and the Fresnel equations. Switch each law off, change
-          the material, or drag the glass to see what each one contributes. Design choices layered on top are listed at
-          the end.
+          The glass below bends and reflects light with Snell's law and the Fresnel equations. Switch each law off,
+          change the material, or drag the glass to see what each one contributes. Design choices layered on top are
+          listed at the end.
         </p>
       </header>
 
       <div class="workbench">
         <section class="stage" id="stage" aria-label="Live glass demo">
           <canvas id="glass"></canvas>
-          <div class="panel" id="panel" data-glass tabindex="0" role="group" aria-label="Glass. Drag it, or move it with the arrow keys."></div>
-          <p class="readout"><span class="readout-n" id="readout-n">n = 1.50</span><span class="readout-r" id="readout-r">R₀ = 4.0%</span></p>
+          <div
+            class="panel"
+            id="panel"
+            data-glass
+            tabindex="0"
+            role="group"
+            aria-label="Glass. Drag it, or move it with the arrow keys."
+          ></div>
+          <p class="readout">
+            <span class="readout-n" id="readout-n">n = 1.50</span
+            ><span class="readout-r" id="readout-r">R₀ = 4.0%</span>
+          </p>
           <p class="stage-hint">Drag the glass, or focus it and use the arrow keys.</p>
           <p class="stage-message" id="stage-message" hidden>
             This browser cannot run WebGL2, so the live glass is off. The checks and plots below still run.
@@ -85,119 +107,177 @@
         </section>
 
         <div class="controls">
-        <form class="parts control-list" id="controls" aria-labelledby="controls-title">
-          <div class="controls-head">
-            <h2 id="controls-title">Settings</h2>
-            <button type="reset" class="reset" data-glass>Reset</button>
-          </div>
-          <fieldset class="group">
-            <legend>Laws</legend>
-            <label class="check"><span class="switch"><input type="checkbox" role="switch" id="snell" checked data-track /><span class="switch-thumb" data-glass></span></span> <span>Snell's law <span class="hint">bends light at the rim</span></span></label>
-            <label class="check"><span class="switch"><input type="checkbox" role="switch" id="fresnel" checked data-track /><span class="switch-thumb" data-glass></span></span> <span>Fresnel equations <span class="hint">reflection and the rim highlight</span></span></label>
-          </fieldset>
+          <form class="parts control-list" id="controls" aria-labelledby="controls-title">
+            <div class="controls-head">
+              <h2 id="controls-title">Settings</h2>
+              <button type="reset" class="reset" data-glass>Reset</button>
+            </div>
+            <fieldset class="group">
+              <legend>Laws</legend>
+              <label class="check"
+                ><span class="switch"
+                  ><input type="checkbox" role="switch" id="snell" checked data-track /><span
+                    class="switch-thumb"
+                    data-glass
+                  ></span
+                ></span>
+                <span>Snell's law <span class="hint">bends light at the rim</span></span></label
+              >
+              <label class="check"
+                ><span class="switch"
+                  ><input type="checkbox" role="switch" id="fresnel" checked data-track /><span
+                    class="switch-thumb"
+                    data-glass
+                  ></span
+                ></span>
+                <span>Fresnel equations <span class="hint">reflection and the rim highlight</span></span></label
+              >
+            </fieldset>
 
-          <fieldset class="group">
-            <legend>Material</legend>
-            <div class="slider">
-              <label for="n">Index <i>n</i></label>
-              <output for="n" id="n-out">1.50</output>
-              <input type="range" id="n" min="1" max="2.4" step="0.01" value="1.5" />
-            </div>
-            <div class="slider">
-              <label for="dispersion">Dispersion</label>
-              <output for="dispersion" id="dispersion-out">0.050</output>
-              <input type="range" id="dispersion" min="0" max="0.2" step="0.005" value="0.05" />
-            </div>
-            <div class="segments four" role="radiogroup" aria-label="Material presets" data-glass>
-              <span class="indicator"></span>
-              <label title="n = 1.00"><input type="radio" name="material" value="1" /><span>Air</span></label>
-              <label title="n = 1.33"><input type="radio" name="material" value="1.33" /><span>Water</span></label>
-              <label title="n = 1.50"><input type="radio" name="material" value="1.5" checked /><span>Glass</span></label>
-              <label title="n = 1.77"><input type="radio" name="material" value="1.77" /><span>Sapphire</span></label>
-            </div>
-          </fieldset>
+            <fieldset class="group">
+              <legend>Material</legend>
+              <div class="slider">
+                <label for="n">Index <i>n</i></label>
+                <output for="n" id="n-out">1.50</output>
+                <input type="range" id="n" min="1" max="2.4" step="0.01" value="1.5" />
+              </div>
+              <div class="slider">
+                <label for="dispersion">Dispersion</label>
+                <output for="dispersion" id="dispersion-out">0.050</output>
+                <input type="range" id="dispersion" min="0" max="0.2" step="0.005" value="0.05" />
+              </div>
+              <div class="segments four" role="radiogroup" aria-label="Material presets" data-glass>
+                <span class="indicator"></span>
+                <label title="n = 1.00"><input type="radio" name="material" value="1" /><span>Air</span></label>
+                <label title="n = 1.33"><input type="radio" name="material" value="1.33" /><span>Water</span></label>
+                <label title="n = 1.50"
+                  ><input type="radio" name="material" value="1.5" checked /><span>Glass</span></label
+                >
+                <label title="n = 1.77"><input type="radio" name="material" value="1.77" /><span>Sapphire</span></label>
+              </div>
+            </fieldset>
 
-          <fieldset class="group">
-            <legend>Shape</legend>
-            <div class="segments tabs" role="radiogroup" aria-label="Shape" data-glass>
-              <span class="indicator"></span>
-              <label><input type="radio" name="shape" value="square" /><svg class="icon" aria-hidden="true"><use href="#i-square" /></svg><span>Square</span></label>
-              <label><input type="radio" name="shape" value="rectangle" checked /><svg class="icon" aria-hidden="true"><use href="#i-rectangle" /></svg><span>Rectangle</span></label>
-              <label><input type="radio" name="shape" value="capsule" /><svg class="icon" aria-hidden="true"><use href="#i-capsule" /></svg><span>Capsule</span></label>
-              <label><input type="radio" name="shape" value="circle" /><svg class="icon" aria-hidden="true"><use href="#i-circle" /></svg><span>Circle</span></label>
-            </div>
-            <div class="slider">
-              <label for="size">Size</label>
-              <output for="size" id="size-out">100%</output>
-              <input type="range" id="size" min="60" max="140" step="5" value="100" />
-            </div>
-          </fieldset>
+            <fieldset class="group">
+              <legend>Shape</legend>
+              <div class="segments tabs" role="radiogroup" aria-label="Shape" data-glass>
+                <span class="indicator"></span>
+                <label
+                  ><input type="radio" name="shape" value="square" /><svg class="icon" aria-hidden="true">
+                    <use href="#i-square" /></svg
+                  ><span>Square</span></label
+                >
+                <label
+                  ><input type="radio" name="shape" value="rectangle" checked /><svg class="icon" aria-hidden="true">
+                    <use href="#i-rectangle" /></svg
+                  ><span>Rectangle</span></label
+                >
+                <label
+                  ><input type="radio" name="shape" value="capsule" /><svg class="icon" aria-hidden="true">
+                    <use href="#i-capsule" /></svg
+                  ><span>Capsule</span></label
+                >
+                <label
+                  ><input type="radio" name="shape" value="circle" /><svg class="icon" aria-hidden="true">
+                    <use href="#i-circle" /></svg
+                  ><span>Circle</span></label
+                >
+              </div>
+              <div class="slider">
+                <label for="size">Size</label>
+                <output for="size" id="size-out">100%</output>
+                <input type="range" id="size" min="60" max="140" step="5" value="100" />
+              </div>
+            </fieldset>
 
-          <fieldset class="group">
-            <legend>Glass</legend>
-            <div class="slider">
-              <label for="thickness">Thickness</label>
-              <output for="thickness" id="thickness-out">56 px</output>
-              <input type="range" id="thickness" min="4" max="80" step="1" value="56" />
-            </div>
-            <div class="slider">
-              <label for="bezel">Bezel</label>
-              <output for="bezel" id="bezel-out">44 px</output>
-              <input type="range" id="bezel" min="4" max="120" step="1" value="44" />
-            </div>
-            <div class="slider">
-              <label for="blur">Blur</label>
-              <output for="blur" id="blur-out">4 px</output>
-              <input type="range" id="blur" min="0" max="20" step="0.5" value="4" />
-            </div>
-          </fieldset>
+            <fieldset class="group">
+              <legend>Glass</legend>
+              <div class="slider">
+                <label for="thickness">Thickness</label>
+                <output for="thickness" id="thickness-out">56 px</output>
+                <input type="range" id="thickness" min="4" max="80" step="1" value="56" />
+              </div>
+              <div class="slider">
+                <label for="bezel">Bezel</label>
+                <output for="bezel" id="bezel-out">44 px</output>
+                <input type="range" id="bezel" min="4" max="120" step="1" value="44" />
+              </div>
+              <div class="slider">
+                <label for="blur">Blur</label>
+                <output for="blur" id="blur-out">4 px</output>
+                <input type="range" id="blur" min="0" max="20" step="0.5" value="4" />
+              </div>
+            </fieldset>
 
-          <fieldset class="group">
-            <legend>Light</legend>
-            <div class="slider">
-              <label for="light">Angle</label>
-              <output for="light" id="light-out">135°</output>
-              <input type="range" id="light" min="0" max="359" step="1" value="135" />
-            </div>
-            <div class="slider">
-              <label for="light-density">Density</label>
-              <output for="light-density" id="light-density-out">100%</output>
-              <input type="range" id="light-density" min="0" max="250" step="5" value="100" />
-            </div>
-            <div class="tilt" id="tilt-group" hidden>
-              <button type="button" id="tilt" data-glass aria-pressed="false">Move the light by tilting the phone</button>
-              <p class="tilt-status" id="tilt-status" role="status"></p>
-            </div>
-          </fieldset>
-        </form>
+            <fieldset class="group">
+              <legend>Light</legend>
+              <div class="slider">
+                <label for="light">Angle</label>
+                <output for="light" id="light-out">135°</output>
+                <input type="range" id="light" min="0" max="359" step="1" value="135" />
+              </div>
+              <div class="slider">
+                <label for="light-density">Density</label>
+                <output for="light-density" id="light-density-out">100%</output>
+                <input type="range" id="light-density" min="0" max="250" step="5" value="100" />
+              </div>
+              <div class="tilt" id="tilt-group" hidden>
+                <button type="button" id="tilt" data-glass aria-pressed="false">
+                  Move the light by tilting the phone
+                </button>
+                <p class="tilt-status" id="tilt-status" role="status"></p>
+              </div>
+            </fieldset>
+          </form>
         </div>
 
         <section class="parts gallery" id="gallery" aria-labelledby="gallery-title">
           <svg hidden>
-          <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" /></symbol>
-          <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4" /></symbol>
-          <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4.5h10v15l-5-4-5 4Z" /></symbol>
-          <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m15.5 15.5 4 4" /></symbol>
-          <symbol id="i-home" viewBox="0 0 24 24"><path d="m4.5 11 7.5-6.5L19.5 11v8.5h-5v-5h-5v5h-5Z" /></symbol>
-          <symbol id="i-library" viewBox="0 0 24 24"><path d="M5.5 5v14M10 5v14M14 5.5l4.5 13.5" /></symbol>
-          <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c1-3.5 3.7-5 7-5s6 1.5 7 5" /></symbol>
-          <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" /><path d="M12 4v1.5M12 18.5V20M4 12h1.5M18.5 12H20M6.3 6.3l1.1 1.1M16.6 16.6l1.1 1.1M6.3 17.7l1.1-1.1M16.6 7.4l1.1-1.1" /></symbol>
-          <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5Z" fill="currentColor" /></symbol>
-          <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.5" /></symbol>
-          <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" /></symbol>
-          <symbol id="i-triangle" viewBox="0 0 24 24"><path d="m12 4.5 8 14.5H4Z" /></symbol>
-          <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3.5" /></symbol>
-          <symbol id="i-rectangle" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3.5" /></symbol>
-          <symbol id="i-capsule" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" /></symbol>
-          <symbol id="i-hexagon" viewBox="0 0 24 24"><path d="m12 3.5 7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5Z" /></symbol>
-          <symbol id="i-previous" viewBox="0 0 24 24"><path d="M18.5 6v12L9 12ZM6 6v12" fill="currentColor" /></symbol>
-          <symbol id="i-next" viewBox="0 0 24 24"><path d="M5.5 6v12l9.5-6ZM18 6v12" fill="currentColor" /></symbol>
-          <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" /></symbol>
-          <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" /></symbol>
+            <symbol id="i-heart" viewBox="0 0 24 24">
+              <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
+            </symbol>
+            <symbol id="i-bell" viewBox="0 0 24 24">
+              <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4" />
+            </symbol>
+            <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4.5h10v15l-5-4-5 4Z" /></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="6" />
+              <path d="m15.5 15.5 4 4" />
+            </symbol>
+            <symbol id="i-home" viewBox="0 0 24 24"><path d="m4.5 11 7.5-6.5L19.5 11v8.5h-5v-5h-5v5h-5Z" /></symbol>
+            <symbol id="i-library" viewBox="0 0 24 24"><path d="M5.5 5v14M10 5v14M14 5.5l4.5 13.5" /></symbol>
+            <symbol id="i-user" viewBox="0 0 24 24">
+              <circle cx="12" cy="8.5" r="3.5" />
+              <path d="M5 19.5c1-3.5 3.7-5 7-5s6 1.5 7 5" />
+            </symbol>
+            <symbol id="i-sun" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3.5" />
+              <path
+                d="M12 4v1.5M12 18.5V20M4 12h1.5M18.5 12H20M6.3 6.3l1.1 1.1M16.6 16.6l1.1 1.1M6.3 17.7l1.1-1.1M16.6 7.4l1.1-1.1"
+              />
+            </symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5Z" fill="currentColor" /></symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.5" /></symbol>
+            <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" /></symbol>
+            <symbol id="i-triangle" viewBox="0 0 24 24"><path d="m12 4.5 8 14.5H4Z" /></symbol>
+            <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3.5" /></symbol>
+            <symbol id="i-rectangle" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3.5" /></symbol>
+            <symbol id="i-capsule" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" /></symbol>
+            <symbol id="i-hexagon" viewBox="0 0 24 24">
+              <path d="m12 3.5 7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5Z" />
+            </symbol>
+            <symbol id="i-previous" viewBox="0 0 24 24">
+              <path d="M18.5 6v12L9 12ZM6 6v12" fill="currentColor" />
+            </symbol>
+            <symbol id="i-next" viewBox="0 0 24 24"><path d="M5.5 6v12l9.5-6ZM18 6v12" fill="currentColor" /></symbol>
+            <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" /></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" /></symbol>
           </svg>
           <header class="gallery-head">
             <h2 id="gallery-title">Components</h2>
-            <p>The same shader draws every part here, and every setting but Shape changes them. Press, drag and hold them: glass lifts, stretches and lights up under your finger.</p>
+            <p>
+              The same shader draws every part here, and every setting but Shape changes them. Press, drag and hold
+              them: glass lifts, stretches and lights up under your finger.
+            </p>
             <div class="segments four" role="radiogroup" aria-label="Background" data-glass>
               <span class="indicator"></span>
               <label><input type="radio" name="background" value="folds" checked /><span>Folds</span></label>
@@ -210,12 +290,31 @@
             <div class="part">
               <h3>Clear glass over a picture</h3>
               <div class="parts media" id="media" role="group" aria-label="Sample player">
-                <button type="button" class="round" data-skip="-1" aria-label="Back 15 seconds" data-glass><svg class="icon" aria-hidden="true"><use href="#i-previous" /></svg></button>
-                <button type="button" class="round play" aria-label="Play" data-glass><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg></button>
-                <button type="button" class="round" data-skip="1" aria-label="Forward 15 seconds" data-glass><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg></button>
+                <button type="button" class="round" data-skip="-1" aria-label="Back 15 seconds" data-glass>
+                  <svg class="icon" aria-hidden="true"><use href="#i-previous" /></svg>
+                </button>
+                <button type="button" class="round play" aria-label="Play" data-glass>
+                  <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg
+                  ><svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg>
+                </button>
+                <button type="button" class="round" data-skip="1" aria-label="Forward 15 seconds" data-glass>
+                  <svg class="icon" aria-hidden="true"><use href="#i-next" /></svg>
+                </button>
                 <div class="timeline" data-glass>
                   <output for="position">1:18</output>
-                  <input type="range" class="scrubber" id="position" style="--played: 0.363" min="0" max="215" step="1" value="78" data-format="time" aria-label="Position" aria-valuetext="1:18" />
+                  <input
+                    type="range"
+                    class="scrubber"
+                    id="position"
+                    style="--played: 0.363"
+                    min="0"
+                    max="215"
+                    step="1"
+                    value="78"
+                    data-format="time"
+                    aria-label="Position"
+                    aria-valuetext="1:18"
+                  />
                   <span>3:35</span>
                 </div>
               </div>
@@ -224,10 +323,23 @@
               <h3>Tab bar</h3>
               <div class="segments tabs" role="radiogroup" aria-label="Sample tabs" data-glass>
                 <span class="indicator"></span>
-                <label><input type="radio" name="tab" checked /><svg class="icon" aria-hidden="true"><use href="#i-home" /></svg><span>Home</span></label>
-                <label><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span>Search</span></label>
-                <label><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-library" /></svg><span>Library</span></label>
-                <label><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-user" /></svg><span>Profile</span></label>
+                <label
+                  ><input type="radio" name="tab" checked /><svg class="icon" aria-hidden="true">
+                    <use href="#i-home" /></svg
+                  ><span>Home</span></label
+                >
+                <label
+                  ><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg
+                  ><span>Search</span></label
+                >
+                <label
+                  ><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-library" /></svg
+                  ><span>Library</span></label
+                >
+                <label
+                  ><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-user" /></svg
+                  ><span>Profile</span></label
+                >
               </div>
             </div>
             <div class="part">
@@ -235,12 +347,22 @@
               <div class="screen" data-track>
                 <svg class="icon screen-shape" aria-hidden="true"><use href="#i-circle" /></svg>
                 <div class="morph" data-glass>
-                  <button type="button" class="morph-trigger" aria-expanded="false" aria-controls="shape-menu"><svg class="icon" aria-hidden="true"><use href="#i-circle" /></svg><span>One</span></button>
+                  <button type="button" class="morph-trigger" aria-expanded="false" aria-controls="shape-menu">
+                    <svg class="icon" aria-hidden="true"><use href="#i-circle" /></svg><span>One</span>
+                  </button>
                   <div class="morph-menu" id="shape-menu" role="group" aria-label="Sample menu" inert>
-                    <button type="button" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-circle" /></svg>One</button>
-                    <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-triangle" /></svg>Two</button>
-                    <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-square" /></svg>Three</button>
-                    <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-hexagon" /></svg>Four</button>
+                    <button type="button" aria-current="true">
+                      <svg class="icon" aria-hidden="true"><use href="#i-circle" /></svg>One
+                    </button>
+                    <button type="button" aria-current="false">
+                      <svg class="icon" aria-hidden="true"><use href="#i-triangle" /></svg>Two
+                    </button>
+                    <button type="button" aria-current="false">
+                      <svg class="icon" aria-hidden="true"><use href="#i-square" /></svg>Three
+                    </button>
+                    <button type="button" aria-current="false">
+                      <svg class="icon" aria-hidden="true"><use href="#i-hexagon" /></svg>Four
+                    </button>
                   </div>
                 </div>
               </div>
@@ -251,9 +373,15 @@
               <h3>Buttons</h3>
               <div class="button-row">
                 <button type="button" class="pill" aria-pressed="true" data-glass>Shuffle</button>
-                <button type="button" class="round" aria-pressed="true" aria-label="Like" data-glass><svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg></button>
-                <button type="button" class="round" aria-pressed="false" aria-label="Save" data-glass><svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg></button>
-                <button type="button" class="round" aria-pressed="false" aria-label="Notify me" data-glass><svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg></button>
+                <button type="button" class="round" aria-pressed="true" aria-label="Like" data-glass>
+                  <svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg>
+                </button>
+                <button type="button" class="round" aria-pressed="false" aria-label="Save" data-glass>
+                  <svg class="icon" aria-hidden="true"><use href="#i-bookmark" /></svg>
+                </button>
+                <button type="button" class="round" aria-pressed="false" aria-label="Notify me" data-glass>
+                  <svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg>
+                </button>
               </div>
             </div>
             <div class="part">
@@ -268,7 +396,9 @@
             <div class="part">
               <h3>Sliders</h3>
               <div class="slider level">
-                <label for="brightness"><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg>Brightness</label>
+                <label for="brightness"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg>Brightness</label
+                >
                 <output for="brightness">70%</output>
                 <input type="range" id="brightness" min="0" max="100" step="1" value="70" data-format="percent" />
               </div>
@@ -281,26 +411,49 @@
             <div class="part">
               <h3>Switches and stepper</h3>
               <div class="rows">
-                <label class="row"><span>Wi-Fi</span><span class="switch"><input type="checkbox" role="switch" checked data-track /><span class="switch-thumb" data-glass></span></span></label>
-                <label class="row"><span>Low power</span><span class="switch"><input type="checkbox" role="switch" data-track /><span class="switch-thumb" data-glass></span></span></label>
+                <label class="row"
+                  ><span>Wi-Fi</span
+                  ><span class="switch"
+                    ><input type="checkbox" role="switch" checked data-track /><span
+                      class="switch-thumb"
+                      data-glass
+                    ></span></span
+                ></label>
+                <label class="row"
+                  ><span>Low power</span
+                  ><span class="switch"
+                    ><input type="checkbox" role="switch" data-track /><span
+                      class="switch-thumb"
+                      data-glass
+                    ></span></span
+                ></label>
                 <div class="row">
                   <span id="guests">Guests</span>
                   <div class="stepper" role="group" aria-labelledby="guests" data-min="0" data-max="9">
-                    <button type="button" class="round" data-step="-1" aria-label="Fewer" data-glass><svg class="icon" aria-hidden="true"><use href="#i-minus" /></svg></button>
+                    <button type="button" class="round" data-step="-1" aria-label="Fewer" data-glass>
+                      <svg class="icon" aria-hidden="true"><use href="#i-minus" /></svg>
+                    </button>
                     <output aria-live="polite">2</output>
-                    <button type="button" class="round" data-step="1" aria-label="More" data-glass><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></button>
+                    <button type="button" class="round" data-step="1" aria-label="More" data-glass>
+                      <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
             <div class="part">
               <h3>Search field</h3>
-              <label class="field" data-glass><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><input type="search" placeholder="Search" aria-label="Sample search" /></label>
+              <label class="field" data-glass
+                ><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg
+                ><input type="search" placeholder="Search" aria-label="Sample search"
+              /></label>
             </div>
             <div class="part">
               <h3>Notification</h3>
               <div class="card notice" data-glass>
-                <span class="app-icon"><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg></span>
+                <span class="app-icon"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg
+                ></span>
                 <div><strong>Light Lab</strong><span class="hint">Your prism arrived. Point it at the sun.</span></div>
               </div>
             </div>
@@ -309,234 +462,330 @@
       </div>
 
       <div class="paper">
-      <section>
-        <h2>Background</h2>
-        <p>
-          Apple introduced Liquid Glass in June 2025 as the new material for its software across its platforms. Apple's
-          <a href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/">announcement</a>
-          says it "reflects and refracts its surroundings", which are optical terms, but Apple has not published how it
-          is rendered.
-        </p>
-        <p>
-          On the web, glass effects are usually "glassmorphism": a CSS backdrop blur behind a translucent fill and a
-          light border. That frosts what is behind a panel but does not bend it, so it misses the lensing at the edge
-          that marks Liquid Glass. A
-          <a href="https://kube.io/blog/liquid-glass-css-svg/">kube.io article</a> bends the backdrop with an SVG
-          displacement map computed from Snell's law; it runs only in Chromium and lights the rim from the surface's
-          direction alone, without the Fresnel equations.
-        </p>
-        <p>
-          This page asks whether two laws of optics are enough to reproduce the features Apple names: Snell's law for
-          refraction and the Fresnel equations for reflection. It evaluates both for every pixel in WebGL2 and checks
-          each formula against its textbook value.
-        </p>
-      </section>
+        <section>
+          <h2>Background</h2>
+          <p>
+            Apple introduced Liquid Glass in June 2025 as the new material for its software across its platforms.
+            Apple's
+            <a
+              href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/"
+              >announcement</a
+            >
+            says it "reflects and refracts its surroundings", which are optical terms, but Apple has not published how
+            it is rendered.
+          </p>
+          <p>
+            On the web, glass effects are usually "glassmorphism": a CSS backdrop blur behind a translucent fill and a
+            light border. That frosts what is behind a panel but does not bend it, so it misses the lensing at the edge
+            that marks Liquid Glass. A
+            <a href="https://kube.io/blog/liquid-glass-css-svg/">kube.io article</a> bends the backdrop with an SVG
+            displacement map computed from Snell's law; it runs only in Chromium and lights the rim from the surface's
+            direction alone, without the Fresnel equations.
+          </p>
+          <p>
+            This page asks whether two laws of optics are enough to reproduce the features Apple names: Snell's law for
+            refraction and the Fresnel equations for reflection. It evaluates both for every pixel in WebGL2 and checks
+            each formula against its textbook value.
+          </p>
+        </section>
 
-      <section class="formulas">
-        <h2>How each formula is used</h2>
-        <p>
-          For every pixel of the glass, three formulas run in turn: the bezel's shape gives the surface's tilt, Snell's
-          law turns that tilt into a sideways shift, and the Fresnel equations decide how much of the pixel is
-          reflection. An optional step, dispersion, gives each colour its own index before Snell's law runs. The shader in <code>src/glass.ts</code> evaluates them per pixel; <code>src/physics.ts</code>
-          holds the tested versions that the checks below run.
-        </p>
-        <ol class="formula-steps">
-          <li>
-            <h3>The bezel's shape</h3>
-            <div class="eq" data-tex="h(t) = \left(1 - (1 - t)^4\right)^{1/4}">h(t) = (1 − (1 − t)⁴)^(1/4)</div>
-            <div class="eq" data-tex="h'(t) = \frac{(1 - t)^3}{\left(1 - (1 - t)^4\right)^{3/4}}">h′(t) = (1 − t)³ / (1 − (1 − t)⁴)^(3/4)</div>
-            <p>
-              The glass is flat on top and curves down to the screen across a band at its edge, the bezel. At a fraction
-              <span class="tex" data-tex="t">t</span> of the way in from the outer edge, its height is
-              <span class="tex" data-tex="h(t)">h(t)</span> times the glass thickness: a squircle curve that stands
-              vertical at the very edge, where <span class="tex" data-tex="h'">h′</span> is infinite.
-            </p>
-            <p class="used"><strong>Used for:</strong> the surface's tilt at each pixel of the rim. The slope
-              <span class="tex" data-tex="h'(t)">h′(t)</span> tilts the surface normal toward the nearest edge.</p>
-          </li>
-          <li>
-            <h3>Snell's law: refraction</h3>
-            <div class="eq" data-tex="n_1 \sin\theta_1 = n_2 \sin\theta_2">n₁ sin θ₁ = n₂ sin θ₂</div>
-            <p>
-              Light from above passes from air <span class="tex" data-tex="(n_1 = 1)">(n₁ = 1)</span> into the glass
-              <span class="tex" data-tex="(n_2 = n)">(n₂ = n)</span>. On the flat top it arrives straight on and does not
-              bend. On the rim it meets the tilted surface and bends:
-            </p>
-            <div class="eq" data-tex="\theta_i = \arctan h'(t)">θi = arctan h′(t)</div>
-            <div class="eq" data-tex="\theta_t = \arcsin\!\left(\frac{\sin\theta_i}{n}\right)">θt = arcsin(sin θi / n)</div>
-            <p>so a ray crossing glass of height <span class="tex" data-tex="h">h</span> moves sideways by</p>
-            <div class="eq" data-tex="\Delta = h \tan(\theta_i - \theta_t)">Δ = h tan(θi − θt)</div>
-            <p class="used"><strong>Used for:</strong> where each rim pixel looks. It shows the backdrop
-              <span class="tex" data-tex="\Delta">Δ</span> further inside the panel, which bends the grid and makes the
-              edge look curved. Switch Snell's law off and the rim shows the backdrop straight through.</p>
-          </li>
-          <li>
-            <h3>Dispersion: the index depends on colour</h3>
-            <div class="eq" data-tex="n_\text{red} = n - \tfrac{\delta}{2}, \qquad n_\text{green} = n, \qquad n_\text{blue} = n + \tfrac{\delta}{2}">n_red = n − δ/2, n_green = n, n_blue = n + δ/2</div>
-            <p>
-              Dispersion is not part of Snell's law. It is a property of the material: its index changes with the
-              wavelength of the light, and glass bends blue more than red. The shader takes an index for each colour
-              channel, spread around <span class="tex" data-tex="n">n</span> by the Dispersion control
-              <span class="tex" data-tex="\delta = n_\text{blue} - n_\text{red}">δ = n_blue − n_red</span>, and runs
-              Snell's law once for each. Real glass follows a smooth curve such as Cauchy's equation,
-              <span class="tex" data-tex="n(\lambda) = A + B/\lambda^2">n(λ) = A + B/λ²</span>; three fixed steps stand in
-              for it here.
-            </p>
-            <p class="used"><strong>Used for:</strong> the coloured fringes at the rim. Blue shifts further in than red, so
-              edges seen through the bezel split into red and blue. Set Dispersion to 0 to skip this step: every colour then
-              bends alike. With Snell's law off, nothing bends, so the fringes go too.</p>
-          </li>
-          <li>
-            <h3>The Fresnel equations: reflection</h3>
-            <div class="eq" data-tex="R_s = \left(\frac{n_1\cos\theta_i - n_2\cos\theta_t}{n_1\cos\theta_i + n_2\cos\theta_t}\right)^2">Rs = ((n₁ cos θi − n₂ cos θt) / (n₁ cos θi + n₂ cos θt))²</div>
-            <div class="eq" data-tex="R_p = \left(\frac{n_1\cos\theta_t - n_2\cos\theta_i}{n_1\cos\theta_t + n_2\cos\theta_i}\right)^2">Rp = ((n₁ cos θt − n₂ cos θi) / (n₁ cos θt + n₂ cos θi))²</div>
-            <div class="eq" data-tex="R = \frac{R_s + R_p}{2}">R = (Rs + Rp) / 2</div>
-            <p>
-              <span class="tex" data-tex="R">R</span> is the fraction of light the surface reflects; the rest passes
-              through. It depends only on the angle and the two indices.
-            </p>
-            <p class="used"><strong>Used for:</strong> how much of each pixel is reflection instead of the refracted
-              backdrop. On the flat top <span class="tex" data-tex="R \approx 4\%">R ≈ 4%</span>, so the glass looks
-              clear. On the steep rim it rises toward 1, so the edge turns into a bright line, brightest on the side that
-              faces the light angle.</p>
-          </li>
-        </ol>
-        <p>
-          The checks below also use four textbook results: reflectance head-on,
-          <span class="tex" data-tex="R_0 = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2">R₀ = ((n₁ − n₂) / (n₁ + n₂))²</span>,
-          shown as R₀ on the stage; transmittance from the transmission amplitudes, so that
-          <span class="tex" data-tex="R + T = 1">R + T = 1</span> is a real test; Brewster's angle,
-          <span class="tex" data-tex="\theta_B = \arctan(n_2 / n_1)">θB = arctan(n₂ / n₁)</span>, marked on the
-          reflectance plot; and Schlick's approximation,
-          <span class="tex" data-tex="R \approx R_0 + (1 - R_0)(1 - \cos\theta)^5">R ≈ R₀ + (1 − R₀)(1 − cos θ)⁵</span>,
-          a common shortcut the exact equations are compared with.
-        </p>
-      </section>
+        <section class="formulas">
+          <h2>How each formula is used</h2>
+          <p>
+            For every pixel of the glass, three formulas run in turn: the bezel's shape gives the surface's tilt,
+            Snell's law turns that tilt into a sideways shift, and the Fresnel equations decide how much of the pixel is
+            reflection. An optional step, dispersion, gives each colour its own index before Snell's law runs. The
+            shader in <code>src/glass.ts</code> evaluates them per pixel; <code>src/physics.ts</code>
+            holds the tested versions that the checks below run.
+          </p>
+          <ol class="formula-steps">
+            <li>
+              <h3>The bezel's shape</h3>
+              <div class="eq" data-tex="h(t) = \left(1 - (1 - t)^4\right)^{1/4}">h(t) = (1 − (1 − t)⁴)^(1/4)</div>
+              <div class="eq" data-tex="h'(t) = \frac{(1 - t)^3}{\left(1 - (1 - t)^4\right)^{3/4}}">
+                h′(t) = (1 − t)³ / (1 − (1 − t)⁴)^(3/4)
+              </div>
+              <p>
+                The glass is flat on top and curves down to the screen across a band at its edge, the bezel. At a
+                fraction
+                <span class="tex" data-tex="t">t</span> of the way in from the outer edge, its height is
+                <span class="tex" data-tex="h(t)">h(t)</span> times the glass thickness: a squircle curve that stands
+                vertical at the very edge, where <span class="tex" data-tex="h'">h′</span> is infinite.
+              </p>
+              <p class="used">
+                <strong>Used for:</strong> the surface's tilt at each pixel of the rim. The slope
+                <span class="tex" data-tex="h'(t)">h′(t)</span> tilts the surface normal toward the nearest edge.
+              </p>
+            </li>
+            <li>
+              <h3>Snell's law: refraction</h3>
+              <div class="eq" data-tex="n_1 \sin\theta_1 = n_2 \sin\theta_2">n₁ sin θ₁ = n₂ sin θ₂</div>
+              <p>
+                Light from above passes from air <span class="tex" data-tex="(n_1 = 1)">(n₁ = 1)</span> into the glass
+                <span class="tex" data-tex="(n_2 = n)">(n₂ = n)</span>. On the flat top it arrives straight on and does
+                not bend. On the rim it meets the tilted surface and bends:
+              </p>
+              <div class="eq" data-tex="\theta_i = \arctan h'(t)">θi = arctan h′(t)</div>
+              <div class="eq" data-tex="\theta_t = \arcsin\!\left(\frac{\sin\theta_i}{n}\right)">
+                θt = arcsin(sin θi / n)
+              </div>
+              <p>so a ray crossing glass of height <span class="tex" data-tex="h">h</span> moves sideways by</p>
+              <div class="eq" data-tex="\Delta = h \tan(\theta_i - \theta_t)">Δ = h tan(θi − θt)</div>
+              <p class="used">
+                <strong>Used for:</strong> where each rim pixel looks. It shows the backdrop
+                <span class="tex" data-tex="\Delta">Δ</span> further inside the panel, which bends the grid and makes
+                the edge look curved. Switch Snell's law off and the rim shows the backdrop straight through.
+              </p>
+            </li>
+            <li>
+              <h3>Dispersion: the index depends on colour</h3>
+              <div
+                class="eq"
+                data-tex="n_\text{red} = n - \tfrac{\delta}{2}, \qquad n_\text{green} = n, \qquad n_\text{blue} = n + \tfrac{\delta}{2}"
+              >
+                n_red = n − δ/2, n_green = n, n_blue = n + δ/2
+              </div>
+              <p>
+                Dispersion is not part of Snell's law. It is a property of the material: its index changes with the
+                wavelength of the light, and glass bends blue more than red. The shader takes an index for each colour
+                channel, spread around <span class="tex" data-tex="n">n</span> by the Dispersion control
+                <span class="tex" data-tex="\delta = n_\text{blue} - n_\text{red}">δ = n_blue − n_red</span>, and runs
+                Snell's law once for each. Real glass follows a smooth curve such as Cauchy's equation,
+                <span class="tex" data-tex="n(\lambda) = A + B/\lambda^2">n(λ) = A + B/λ²</span>; three fixed steps
+                stand in for it here.
+              </p>
+              <p class="used">
+                <strong>Used for:</strong> the coloured fringes at the rim. Blue shifts further in than red, so edges
+                seen through the bezel split into red and blue. Set Dispersion to 0 to skip this step: every colour then
+                bends alike. With Snell's law off, nothing bends, so the fringes go too.
+              </p>
+            </li>
+            <li>
+              <h3>The Fresnel equations: reflection</h3>
+              <div
+                class="eq"
+                data-tex="R_s = \left(\frac{n_1\cos\theta_i - n_2\cos\theta_t}{n_1\cos\theta_i + n_2\cos\theta_t}\right)^2"
+              >
+                Rs = ((n₁ cos θi − n₂ cos θt) / (n₁ cos θi + n₂ cos θt))²
+              </div>
+              <div
+                class="eq"
+                data-tex="R_p = \left(\frac{n_1\cos\theta_t - n_2\cos\theta_i}{n_1\cos\theta_t + n_2\cos\theta_i}\right)^2"
+              >
+                Rp = ((n₁ cos θt − n₂ cos θi) / (n₁ cos θt + n₂ cos θi))²
+              </div>
+              <div class="eq" data-tex="R = \frac{R_s + R_p}{2}">R = (Rs + Rp) / 2</div>
+              <p>
+                <span class="tex" data-tex="R">R</span> is the fraction of light the surface reflects; the rest passes
+                through. It depends only on the angle and the two indices.
+              </p>
+              <p class="used">
+                <strong>Used for:</strong> how much of each pixel is reflection instead of the refracted backdrop. On
+                the flat top <span class="tex" data-tex="R \approx 4\%">R ≈ 4%</span>, so the glass looks clear. On the
+                steep rim it rises toward 1, so the edge turns into a bright line, brightest on the side that faces the
+                light angle.
+              </p>
+            </li>
+          </ol>
+          <p>
+            The checks below also use four textbook results: reflectance head-on,
+            <span class="tex" data-tex="R_0 = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2"
+              >R₀ = ((n₁ − n₂) / (n₁ + n₂))²</span
+            >, shown as R₀ on the stage; transmittance from the transmission amplitudes, so that
+            <span class="tex" data-tex="R + T = 1">R + T = 1</span> is a real test; Brewster's angle,
+            <span class="tex" data-tex="\theta_B = \arctan(n_2 / n_1)">θB = arctan(n₂ / n₁)</span>, marked on the
+            reflectance plot; and Schlick's approximation,
+            <span class="tex" data-tex="R \approx R_0 + (1 - R_0)(1 - \cos\theta)^5">R ≈ R₀ + (1 − R₀)(1 − cos θ)⁵</span
+            >, a common shortcut the exact equations are compared with.
+          </p>
+        </section>
 
-      <section>
-        <h2>What the formulas predict</h2>
-        <div class="figure-row">
-          <figure>
-            <canvas id="shift-plot" width="520" height="300" role="img" aria-label="Lateral shift across the bezel"></canvas>
-            <figcaption>
-              Lateral shift of a vertical ray across the bezel, from h·tan(θi − θt). The steep outer edge bends light
-              the most, which is what makes the rim look curved.
-            </figcaption>
-          </figure>
-          <figure>
-            <canvas id="fresnel-plot" width="520" height="300" role="img" aria-label="Reflectance against angle of incidence"></canvas>
-            <figcaption>
-              Reflectance against angle of incidence for the current n. The flat top reflects about 4%; the steep rim
-              approaches 100%, which is why the edge glows.
-            </figcaption>
-          </figure>
-        </div>
-      </section>
+        <section>
+          <h2>What the formulas predict</h2>
+          <div class="figure-row">
+            <figure>
+              <canvas
+                id="shift-plot"
+                width="520"
+                height="300"
+                role="img"
+                aria-label="Lateral shift across the bezel"
+              ></canvas>
+              <figcaption>
+                Lateral shift of a vertical ray across the bezel, from h·tan(θi − θt). The steep outer edge bends light
+                the most, which is what makes the rim look curved.
+              </figcaption>
+            </figure>
+            <figure>
+              <canvas
+                id="fresnel-plot"
+                width="520"
+                height="300"
+                role="img"
+                aria-label="Reflectance against angle of incidence"
+              ></canvas>
+              <figcaption>
+                Reflectance against angle of incidence for the current n. The flat top reflects about 4%; the steep rim
+                approaches 100%, which is why the edge glows.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
 
-      <section>
-        <h2>Formula checks, run in your browser</h2>
-        <p>
-          Each row evaluates the TypeScript reference code and compares it with the textbook value. The panel's shader is
-          a line-by-line GLSL port of the same formulas.
-        </p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th scope="col">Check</th><th scope="col">Formula</th><th scope="col">Expected</th><th scope="col">Result</th><th scope="col">Status</th></tr>
-            </thead>
-            <tbody id="checks-body"></tbody>
-          </table>
-        </div>
-      </section>
+        <section>
+          <h2>Formula checks, run in your browser</h2>
+          <p>
+            Each row evaluates the TypeScript reference code and compares it with the textbook value. The panel's shader
+            is a line-by-line GLSL port of the same formulas.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Check</th>
+                  <th scope="col">Formula</th>
+                  <th scope="col">Expected</th>
+                  <th scope="col">Result</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="checks-body"></tbody>
+            </table>
+          </div>
+        </section>
 
-      <section>
-        <h2>Apple's description, matched to physics</h2>
-        <p>
-          Apple's <a href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/">press release</a>
-          describes Liquid Glass in optical terms. Each feature it names maps to a formula on this page. The last row is
-          not in the press release: it is a feature you can see on Apple's devices.
-        </p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th scope="col">What Apple says or shows</th><th scope="col">Physics</th><th scope="col">See it here</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>"refracts its surroundings"</td><td>Snell's law at the curved bezel</td><td>Switch Snell's law off: the rim stops bending the grid.</td></tr>
-              <tr><td>"reflects … its surroundings"</td><td>Fresnel reflectance, rising toward grazing angles</td><td>Switch the Fresnel equations off: the physical reflection is replaced by a thin hand-drawn rim line, for comparison.</td></tr>
-              <tr><td>"specular highlights"</td><td>Fresnel reflectance of the rim, which passes 20% only in its outermost pixels, reflecting a light at the chosen angle</td><td>Turn the light angle, or tilt your phone: the bright line slides along the rim, with a weaker one on the far side.</td></tr>
-              <tr><td>"behaves like glass in the real world"</td><td>Refractive index of crown glass, n ≈ 1.52</td><td>Pick Air: the panel stops bending and reflecting.</td></tr>
-              <tr><td>Not in the release: coloured fringes at the edge of the glass, visible on Apple's devices</td><td>Dispersion: each colour refracts at its own index, so red and blue bend apart at the bezel</td><td>Drag the Dispersion slider up: the rim splits edges into red and blue. Set it to 0 and the fringes go.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <section>
+          <h2>Apple's description, matched to physics</h2>
+          <p>
+            Apple's
+            <a
+              href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/"
+              >press release</a
+            >
+            describes Liquid Glass in optical terms. Each feature it names maps to a formula on this page. The last row
+            is not in the press release: it is a feature you can see on Apple's devices.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">What Apple says or shows</th>
+                  <th scope="col">Physics</th>
+                  <th scope="col">See it here</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>"refracts its surroundings"</td>
+                  <td>Snell's law at the curved bezel</td>
+                  <td>Switch Snell's law off: the rim stops bending the grid.</td>
+                </tr>
+                <tr>
+                  <td>"reflects … its surroundings"</td>
+                  <td>Fresnel reflectance, rising toward grazing angles</td>
+                  <td>
+                    Switch the Fresnel equations off: the physical reflection is replaced by a thin hand-drawn rim line,
+                    for comparison.
+                  </td>
+                </tr>
+                <tr>
+                  <td>"specular highlights"</td>
+                  <td>
+                    Fresnel reflectance of the rim, which passes 20% only in its outermost pixels, reflecting a light at
+                    the chosen angle
+                  </td>
+                  <td>
+                    Turn the light angle, or tilt your phone: the bright line slides along the rim, with a weaker one on
+                    the far side.
+                  </td>
+                </tr>
+                <tr>
+                  <td>"behaves like glass in the real world"</td>
+                  <td>Refractive index of crown glass, n ≈ 1.52</td>
+                  <td>Pick Air: the panel stops bending and reflecting.</td>
+                </tr>
+                <tr>
+                  <td>Not in the release: coloured fringes at the edge of the glass, visible on Apple's devices</td>
+                  <td>Dispersion: each colour refracts at its own index, so red and blue bend apart at the bezel</td>
+                  <td>
+                    Drag the Dispersion slider up: the rim splits edges into red and blue. Set it to 0 and the fringes
+                    go.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      <section class="limits">
-        <h2>What this does not show</h2>
-        <p>Physics sets how far each ray bends and what fraction of light reflects. These parts are design choices:</p>
-        <ul>
-          <li>The blur (a Gaussian blur of what shows through the glass) and a 6% white tint.</li>
-          <li>
-            The reflected scene. The page has no world above the glass, so the flat top reflects a plain light grey
-            for the room above, and the steep rim, which faces sideways, reflects the backdrop just beyond its edge.
-          </li>
-          <li>
-            The light: a thin bright band on the horizon at the light angle, 1.6× white at a Density of 100%. The edge facing it reflects it fully;
-            the far edge reflects half, standing in for light that crossed the glass.
-          </li>
-          <li>
-            The amount of dispersion. The default, 0.05, is about six times that of crown glass (about 0.008), so the
-            fringes are easy to see. The shader splits light into three colours rather than a full spectrum, and keeps
-            red's index at 1 or more.
-          </li>
-          <li>
-            The controls and components. Short parts use a thinner glass and a narrower bezel in proportion to their
-            height, half the blur, and a stronger tint so their labels stay readable.
-          </li>
-          <li>
-            The motion, timed from Apple's film and from iOS: thumbs that lift into clear lenses, stretch and spring, the
-            light under a touch, and the menu that blooms from its button. Inside a lifted tab or switch lens, what is
-            behind is drawn smaller, as iOS does; Snell's law alone would not shrink it.
-          </li>
-          <li>The thin rim line shown when the Fresnel equations are off.</li>
-        </ul>
-        <p>
-          Apple has not published how Liquid Glass is rendered, so this page shows that two laws of optics can produce the
-          features Apple describes, not that Apple uses them.
-        </p>
-      </section>
+        <section class="limits">
+          <h2>What this does not show</h2>
+          <p>
+            Physics sets how far each ray bends and what fraction of light reflects. These parts are design choices:
+          </p>
+          <ul>
+            <li>The blur (a Gaussian blur of what shows through the glass) and a 6% white tint.</li>
+            <li>
+              The reflected scene. The page has no world above the glass, so the flat top reflects a plain light grey
+              for the room above, and the steep rim, which faces sideways, reflects the backdrop just beyond its edge.
+            </li>
+            <li>
+              The light: a thin bright band on the horizon at the light angle, 1.6× white at a Density of 100%. The edge
+              facing it reflects it fully; the far edge reflects half, standing in for light that crossed the glass.
+            </li>
+            <li>
+              The amount of dispersion. The default, 0.05, is about six times that of crown glass (about 0.008), so the
+              fringes are easy to see. The shader splits light into three colours rather than a full spectrum, and keeps
+              red's index at 1 or more.
+            </li>
+            <li>
+              The controls and components. Short parts use a thinner glass and a narrower bezel in proportion to their
+              height, half the blur, and a stronger tint so their labels stay readable.
+            </li>
+            <li>
+              The motion, timed from Apple's film and from iOS: thumbs that lift into clear lenses, stretch and spring,
+              the light under a touch, and the menu that blooms from its button. Inside a lifted tab or switch lens,
+              what is behind is drawn smaller, as iOS does; Snell's law alone would not shrink it.
+            </li>
+            <li>The thin rim line shown when the Fresnel equations are off.</li>
+          </ul>
+          <p>
+            Apple has not published how Liquid Glass is rendered, so this page shows that two laws of optics can produce
+            the features Apple describes, not that Apple uses them.
+          </p>
+        </section>
 
-      <section>
-        <h2>Conclusion</h2>
-        <p>
-          Two laws of optics are enough to produce each optical feature Apple names. Snell's law, applied over a squircle
-          bezel, bends the backdrop at the edge and leaves the flat top undistorted: the lensing that sets Liquid Glass
-          apart from a plain blur. The Fresnel equations keep the flat top clear, reflecting about 4%, and turn the steep
-          rim into a bright line that faces the light, with no hand-tuned highlight curve. Every formula behind this
-          passes its textbook check in the reader's browser.
-        </p>
-        <p>
-          Physics does not produce the whole look. The blur, the tint, the scene the glass reflects and the light band
-          are design choices, listed above. The model also simplifies the optics: light refracts once, at the top
-          surface, and dispersion splits light into three colours, not a full spectrum. And because Apple has not published its method, this
-          shows that the laws <em>can</em> produce the effect, not that Apple uses them.
-        </p>
-        <p>
-          Next steps would be to compare renders against screenshots of Apple's devices, to sample dispersion across the
-          full spectrum, and to trace the second refraction at the glass's back surface.
-        </p>
-      </section>
+        <section>
+          <h2>Conclusion</h2>
+          <p>
+            Two laws of optics are enough to produce each optical feature Apple names. Snell's law, applied over a
+            squircle bezel, bends the backdrop at the edge and leaves the flat top undistorted: the lensing that sets
+            Liquid Glass apart from a plain blur. The Fresnel equations keep the flat top clear, reflecting about 4%,
+            and turn the steep rim into a bright line that faces the light, with no hand-tuned highlight curve. Every
+            formula behind this passes its textbook check in the reader's browser.
+          </p>
+          <p>
+            Physics does not produce the whole look. The blur, the tint, the scene the glass reflects and the light band
+            are design choices, listed above. The model also simplifies the optics: light refracts once, at the top
+            surface, and dispersion splits light into three colours, not a full spectrum. And because Apple has not
+            published its method, this shows that the laws <em>can</em> produce the effect, not that Apple uses them.
+          </p>
+          <p>
+            Next steps would be to compare renders against screenshots of Apple's devices, to sample dispersion across
+            the full spectrum, and to trace the second refraction at the glass's back surface.
+          </p>
+        </section>
 
-      <section class="credits">
-        <h2>Credits</h2>
-        <p>
-          The idea of computing the refraction with Snell's law over a squircle-shaped bezel comes from
-          <a href="https://kube.io/blog/liquid-glass-css-svg/">Liquid Glass in the Browser: Refraction with CSS and SVG</a>
-          on kube.io. That post refracts with an SVG displacement map; this page evaluates the same law per pixel in a
-          WebGL2 shader and adds the Fresnel equations for reflection.
-        </p>
-      </section>
+        <section class="credits">
+          <h2>Credits</h2>
+          <p>
+            The idea of computing the refraction with Snell's law over a squircle-shaped bezel comes from
+            <a href="https://kube.io/blog/liquid-glass-css-svg/"
+              >Liquid Glass in the Browser: Refraction with CSS and SVG</a
+            >
+            on kube.io. That post refracts with an SVG displacement map; this page evaluates the same law per pixel in a
+            WebGL2 shader and adds the Fresnel equations for reflection.
+          </p>
+        </section>
       </div>
     </main>
     <script type="module" src="/src/main.ts"></script>

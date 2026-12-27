@@ -101,7 +101,12 @@ function renderChecks(): void {
   body.replaceChildren(
     ...runChecks().map((c) => {
       const row = document.createElement("tr");
-      const cells = [[c.name, "", ""], [c.formula, "formula", "Formula"], [c.expected, "num", "Expected"], [c.actual, "num", "Result"]] as const;
+      const cells = [
+        [c.name, "", ""],
+        [c.formula, "formula", "Formula"],
+        [c.expected, "num", "Expected"],
+        [c.actual, "num", "Result"],
+      ] as const;
       for (const [text, cls, label] of cells) {
         const td = document.createElement("td");
         td.textContent = text;
@@ -233,7 +238,12 @@ function wireDrag(): void {
   panelEl.addEventListener("pointercancel", end);
   panelEl.addEventListener("keydown", (e) => {
     const step = e.shiftKey ? KEY_STEP_LARGE : KEY_STEP;
-    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
     const move = moves[e.key];
     if (!move) return;
     e.preventDefault();
@@ -275,7 +285,9 @@ type OrientationPermission = { requestPermission?: () => Promise<"granted" | "de
 /** Phones only: a fixed room light seen through a tilting screen. */
 function wireTilt(): void {
   const hasMotionEvents = "DeviceOrientationEvent" in window;
-  const requestPermission = hasMotionEvents ? (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission : undefined;
+  const requestPermission = hasMotionEvents
+    ? (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission
+    : undefined;
   const mode = tiltStartMode({
     hasMotionEvents,
     touchScreen: window.matchMedia("(pointer: coarse)").matches,
@@ -283,7 +295,8 @@ function wireTilt(): void {
   });
   if (mode === "off") return;
   tiltGroup.hidden = false;
-  if (mode === "auto") setTilt(true, "The light follows your phone's tilt. Tap the button to set it with the slider instead.");
+  if (mode === "auto")
+    setTilt(true, "The light follows your phone's tilt. Tap the button to set it with the slider instead.");
   tiltButton.addEventListener("click", async () => {
     if (tiltActive) {
       setTilt(false, "");
@@ -292,7 +305,10 @@ function wireTilt(): void {
     if (requestPermission) {
       try {
         if ((await requestPermission.call(DeviceOrientationEvent)) !== "granted") {
-          setTilt(false, "Motion access is off. Allow motion access for this site in your browser settings, then try again.");
+          setTilt(
+            false,
+            "Motion access is off. Allow motion access for this site in your browser settings, then try again.",
+          );
           return;
         }
       } catch (err) {
@@ -380,14 +396,20 @@ async function start(): Promise<void> {
   wireSwitches(gallery);
   const bench = () => {
     const pattern = chosenPattern();
-    return { material: state, key: `${theme} ${pattern}`, paint: (c: HTMLCanvasElement, dpr: number) => drawBench(c, dpr, SCENES[theme].bench, pattern) };
+    return {
+      material: state,
+      key: `${theme} ${pattern}`,
+      paint: (c: HTMLCanvasElement, dpr: number) => drawBench(c, dpr, SCENES[theme].bench, pattern),
+    };
   };
   for (const radio of patternRadios) radio.addEventListener("change", scheduleRender);
   const poppies = () => {
     const seconds = Number(media.dataset.seconds);
     return { material: state, key: String(seconds), paint: (c: HTMLCanvasElement) => drawPoppies(c, seconds) };
   };
-  surfaces = [createSurface(form, bench), createSurface(gallery, bench), createSurface(media, poppies)].filter((s) => s !== null);
+  surfaces = [createSurface(form, bench), createSurface(gallery, bench), createSurface(media, poppies)].filter(
+    (s) => s !== null,
+  );
   state.panel.x = (stage.clientWidth - state.panel.w) / 2;
   state.panel.y = (stage.clientHeight - state.panel.h) / 2;
   clampPanel();

@@ -37,7 +37,11 @@ export type TiltStartMode = "off" | "button" | "auto";
  * Phones only. Where the browser asks permission (iOS Safari), it does so only from a tap, so tilt waits for one;
  * elsewhere (Android) motion readings need no prompt and tilt starts with the page.
  */
-export function tiltStartMode(device: { hasMotionEvents: boolean; touchScreen: boolean; needsPermission: boolean }): TiltStartMode {
+export function tiltStartMode(device: {
+  hasMotionEvents: boolean;
+  touchScreen: boolean;
+  needsPermission: boolean;
+}): TiltStartMode {
   if (!device.hasMotionEvents || !device.touchScreen) return "off";
   return device.needsPermission ? "button" : "auto";
 }

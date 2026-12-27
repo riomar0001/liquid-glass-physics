@@ -30,7 +30,13 @@ test("tilting the phone swings the fixed light the opposite way around the edge"
 });
 
 test("the light always stays on the edge, never overhead", () => {
-  for (const [beta, gamma] of [[45, 0], [0, -45], [180, 90], [-90, 30], [10, -80]] as const) {
+  for (const [beta, gamma] of [
+    [45, 0],
+    [0, -45],
+    [180, 90],
+    [-90, 30],
+    [10, -80],
+  ] as const) {
     expect(lean(lightFromTilt(beta, gamma)!)).toBeCloseTo(Math.SQRT2, 12);
   }
 });

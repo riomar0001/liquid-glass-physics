@@ -32,8 +32,12 @@ export function runChecks(): Check[] {
     const c = Math.max(0, Math.cos(deg(a)));
     return Math.abs(fresnel(c, 1, N).r + transmittance(c, 1, N) - 1);
   });
-  const schlickError = maxOver(89, (a) => Math.abs(schlick(Math.cos(deg(a)), 1, N) - fresnel(Math.cos(deg(a)), 1, N).r));
-  const traceError = maxOver(100, (k) => Math.abs(bezelShift(k / 100, BEZEL, THICKNESS, N) - traceShift(k / 100, BEZEL, THICKNESS, N)));
+  const schlickError = maxOver(89, (a) =>
+    Math.abs(schlick(Math.cos(deg(a)), 1, N) - fresnel(Math.cos(deg(a)), 1, N).r),
+  );
+  const traceError = maxOver(100, (k) =>
+    Math.abs(bezelShift(k / 100, BEZEL, THICKNESS, N) - traceShift(k / 100, BEZEL, THICKNESS, N)),
+  );
   const unitShift = maxOver(100, (k) => Math.abs(bezelShift(k / 100, BEZEL, THICKNESS, 1)));
   const unitReflect = maxOver(90, (a) => fresnel(Math.max(0, Math.cos(deg(a))), 1, 1).r);
 

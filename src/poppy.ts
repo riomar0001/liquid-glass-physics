@@ -1,7 +1,14 @@
 /** Seconds for the flower to sway one way and back. */
 const SWAY_PERIOD = 6;
 
-function petal(ctx: CanvasRenderingContext2D, angle: number, length: number, width: number, from: string, to: string): void {
+function petal(
+  ctx: CanvasRenderingContext2D,
+  angle: number,
+  length: number,
+  width: number,
+  from: string,
+  to: string,
+): void {
   ctx.save();
   ctx.rotate(angle);
   const g = ctx.createLinearGradient(0, 0, 0, -length);
@@ -28,7 +35,15 @@ function petal(ctx: CanvasRenderingContext2D, angle: number, length: number, wid
   ctx.restore();
 }
 
-function flower(ctx: CanvasRenderingContext2D, rootX: number, rootY: number, x: number, y: number, size: number, lean: number): void {
+function flower(
+  ctx: CanvasRenderingContext2D,
+  rootX: number,
+  rootY: number,
+  x: number,
+  y: number,
+  size: number,
+  lean: number,
+): void {
   ctx.strokeStyle = "#5f8a34";
   ctx.lineWidth = size * 0.1;
   ctx.lineCap = "round";
@@ -61,7 +76,11 @@ export function drawPoppies(canvas: HTMLCanvasElement, seconds: number): void {
 
   const sway = Math.sin((seconds / SWAY_PERIOD) * 2 * Math.PI);
   const drift = Math.sin((seconds / SWAY_PERIOD) * 2 * Math.PI - 0.7);
-  for (const [x, y, r, color] of [[0.72, 1.0, 0.16, "240, 110, 10"], [0.95, 0.94, 0.2, "214, 66, 8"], [0.08, 1.02, 0.17, "90, 134, 60"]] as const) {
+  for (const [x, y, r, color] of [
+    [0.72, 1.0, 0.16, "240, 110, 10"],
+    [0.95, 0.94, 0.2, "214, 66, 8"],
+    [0.08, 1.02, 0.17, "90, 134, 60"],
+  ] as const) {
     const g = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * h);
     g.addColorStop(0.4, `rgba(${color}, 0.85)`);
     g.addColorStop(1, `rgba(${color}, 0)`);

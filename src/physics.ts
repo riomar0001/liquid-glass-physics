@@ -1,7 +1,8 @@
 export type FresnelTerms = { rs: number; rp: number; r: number; t: number };
 
 function requireIndex(n: number, name: string): void {
-  if (!(Number.isFinite(n) && n > 0)) throw new RangeError(`${name} must be a positive finite refractive index, got ${n}`);
+  if (!(Number.isFinite(n) && n > 0))
+    throw new RangeError(`${name} must be a positive finite refractive index, got ${n}`);
 }
 
 function requireUnit(x: number, name: string): void {
@@ -106,7 +107,8 @@ export function bezelShift(t: number, bezel: number, thickness: number, n: numbe
   if (height === 0) return 0;
   const incidence = Math.atan(slope);
   const refracted = snell(incidence, 1, n);
-  if (refracted === null) throw new Error("unreachable: air-to-glass refraction cannot be totally internally reflected");
+  if (refracted === null)
+    throw new Error("unreachable: air-to-glass refraction cannot be totally internally reflected");
   return height * Math.tan(incidence - refracted);
 }
 

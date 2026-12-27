@@ -1,6 +1,6 @@
 # A Physics-Based Approach to Reproducing Apple's Liquid Glass Visual Effects Using Snell's Law and Fresnel Equations
 
-Mario Inguito *et al.*
+Mario Inguito _et al._
 
 A one-page site that draws an Apple-style Liquid Glass panel from **Snell's law** and the **Fresnel equations**,
 and checks both formulas in the reader's browser. It shows that two laws of optics can produce the look Apple
@@ -101,12 +101,12 @@ light angle, so the line is brightest on the edge that faces the light. Function
 
 ### 5. Reference formulas used in checks and readouts
 
-| Formula | Where it is used |
-|---|---|
-| $R_0 = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2$, reflectance head-on | The "R₀" readout on the stage, and a check that it is 4% for $n = 1.5$ |
+| Formula                                                                             | Where it is used                                                            |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| $R_0 = \left(\frac{n_1 - n_2}{n_1 + n_2}\right)^2$, reflectance head-on             | The "R₀" readout on the stage, and a check that it is 4% for $n = 1.5$      |
 | $T = \frac{n_2\cos\theta_t}{n_1\cos\theta_i}\,t^2$ from the transmission amplitudes | `transmittance`, computed apart from $R$, so the check $R + T = 1$ can fail |
-| $\theta_B = \arctan(n_2 / n_1)$, Brewster's angle | The marker on the reflectance plot, and a check that $R_p = 0$ there |
-| $R \approx R_0 + (1 - R_0)(1 - \cos\theta)^5$, Schlick's approximation | A check that the exact equations stay within 0.04 of this common shortcut |
+| $\theta_B = \arctan(n_2 / n_1)$, Brewster's angle                                   | The marker on the reflectance plot, and a check that $R_p = 0$ there        |
+| $R \approx R_0 + (1 - R_0)(1 - \cos\theta)^5$, Schlick's approximation              | A check that the exact equations stay within 0.04 of this common shortcut   |
 
 ## What is design, not physics
 

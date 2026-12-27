@@ -246,7 +246,16 @@ function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram {
 function validateMaterial(material: GlassMaterial): void {
   const { n, dispersion, thickness, bezel, blur, light, lightDensity, sky } = material;
   const finite = [n, dispersion, thickness, bezel, blur, light.x, light.y, lightDensity, ...sky].every(Number.isFinite);
-  if (!finite || sky.some((c) => c < 0 || c > 1) || n < 1 || dispersion < 0 || thickness <= 0 || bezel <= 0 || blur < 0 || lightDensity < 0) {
+  if (
+    !finite ||
+    sky.some((c) => c < 0 || c > 1) ||
+    n < 1 ||
+    dispersion < 0 ||
+    thickness <= 0 ||
+    bezel <= 0 ||
+    blur < 0 ||
+    lightDensity < 0
+  ) {
     throw new RangeError(`glass: invalid material ${JSON.stringify(material)}`);
   }
 }
@@ -254,7 +263,15 @@ function validateMaterial(material: GlassMaterial): void {
 function validatePanel(panel: GlassPanel): void {
   const { x, y, w, h, radius, scale, tint, clarity, presence, zoom } = panel;
   const finite = [x, y, w, h, radius, scale, ...tint, clarity, presence, zoom].every(Number.isFinite);
-  if (!finite || w <= 0 || h <= 0 || radius < 0 || scale <= 0 || zoom <= 0 || [...tint, clarity, presence].some((c) => c < 0 || c > 1)) {
+  if (
+    !finite ||
+    w <= 0 ||
+    h <= 0 ||
+    radius < 0 ||
+    scale <= 0 ||
+    zoom <= 0 ||
+    [...tint, clarity, presence].some((c) => c < 0 || c > 1)
+  ) {
     throw new RangeError(`glass: invalid panel ${JSON.stringify(panel)}`);
   }
 }
@@ -263,7 +280,11 @@ function validatePanel(panel: GlassPanel): void {
  * Draws the background and glass panels over it; an overlay leaves the background out, so the page shows around the
  * glass. Returns null where WebGL2 or the shader is unavailable.
  */
-export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasElement, { overlay = false } = {}): GlassRenderer | null {
+export function createGlass(
+  canvas: HTMLCanvasElement,
+  background: HTMLCanvasElement,
+  { overlay = false } = {},
+): GlassRenderer | null {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: overlay });
   if (!gl) {
     console.warn("[glass] WebGL2 unavailable");
@@ -312,7 +333,8 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
   let blurredSigma = Number.NaN;
 
   const upload = (bg: HTMLCanvasElement) => {
-    if (!(bg.width > 0 && bg.height > 0)) throw new RangeError(`glass: background has no pixels (${bg.width}×${bg.height})`);
+    if (!(bg.width > 0 && bg.height > 0))
+      throw new RangeError(`glass: background has no pixels (${bg.width}×${bg.height})`);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
     blurredSigma = Number.NaN;
@@ -326,7 +348,14 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
   upload(background);
 
   const blurLoc = (name: string) => gl.getUniformLocation(blurProgram, name);
-  const bu = { src: blurLoc("uSrc"), res: blurLoc("uRes"), dir: blurLoc("uDir"), sigma: blurLoc("uSigma"), stride: blurLoc("uStride"), taps: blurLoc("uTaps") };
+  const bu = {
+    src: blurLoc("uSrc"),
+    res: blurLoc("uRes"),
+    dir: blurLoc("uDir"),
+    sigma: blurLoc("uSigma"),
+    stride: blurLoc("uStride"),
+    taps: blurLoc("uTaps"),
+  };
 
   /** Horizontal pass into passTextures[0], vertical pass into passTextures[1]. */
   const blurBackdrop = (sigma: number) => {
@@ -353,11 +382,32 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
     blurredSigma = sigma;
   };
 
-  const backdropLoc = { src: gl.getUniformLocation(backdropProgram, "uSrc"), res: gl.getUniformLocation(backdropProgram, "uRes") };
+  const backdropLoc = {
+    src: gl.getUniformLocation(backdropProgram, "uSrc"),
+    res: gl.getUniformLocation(backdropProgram, "uRes"),
+  };
   const loc = (name: string) => gl.getUniformLocation(program, name);
   const u = {
-    res: loc("uRes"), panel: loc("uPanel"), radius: loc("uRadius"), bezel: loc("uBezel"), thickness: loc("uThickness"),
-    n: loc("uN"), dispersion: loc("uDispersion"), blurred: loc("uBlurred"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"), sky: loc("uSky"), tint: loc("uTint"), sharp: loc("uSharp"), clarity: loc("uClarity"), presence: loc("uPresence"), zoom: loc("uZoom"), lightDensity: loc("uLightDensity"), glow: loc("uGlow"),
+    res: loc("uRes"),
+    panel: loc("uPanel"),
+    radius: loc("uRadius"),
+    bezel: loc("uBezel"),
+    thickness: loc("uThickness"),
+    n: loc("uN"),
+    dispersion: loc("uDispersion"),
+    blurred: loc("uBlurred"),
+    dpr: loc("uDpr"),
+    snell: loc("uSnell"),
+    fresnel: loc("uFresnel"),
+    light: loc("uLight"),
+    sky: loc("uSky"),
+    tint: loc("uTint"),
+    sharp: loc("uSharp"),
+    clarity: loc("uClarity"),
+    presence: loc("uPresence"),
+    zoom: loc("uZoom"),
+    lightDensity: loc("uLightDensity"),
+    glow: loc("uGlow"),
   };
 
   return {

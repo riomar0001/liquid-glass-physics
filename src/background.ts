@@ -12,8 +12,15 @@ const LINES = ["n₁ sin θ₁ = n₂ sin θ₂", "R = ½ (Rs + Rp)", "θB = ata
  * Graph paper, colour fields and set formulas: the grid and the letters make every bend of light visible.
  * width and height are in device pixels; dpr scales the drawing to match CSS pixels.
  */
-export function drawBackground(canvas: HTMLCanvasElement, width: number, height: number, dpr: number, colors: BackdropColors): void {
-  if (!(width > 0 && height > 0 && dpr > 0)) throw new RangeError(`drawBackground: bad size ${width}×${height} @${dpr}`);
+export function drawBackground(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  dpr: number,
+  colors: BackdropColors,
+): void {
+  if (!(width > 0 && height > 0 && dpr > 0))
+    throw new RangeError(`drawBackground: bad size ${width}×${height} @${dpr}`);
   canvas.width = Math.round(width);
   canvas.height = Math.round(height);
   const ctx = canvas.getContext("2d");
@@ -24,7 +31,14 @@ export function drawBackground(canvas: HTMLCanvasElement, width: number, height:
 
   const span = Math.max(canvas.width, canvas.height);
   for (const b of BLOBS) {
-    const g = ctx.createRadialGradient(b.x * canvas.width, b.y * canvas.height, 0, b.x * canvas.width, b.y * canvas.height, b.r * span);
+    const g = ctx.createRadialGradient(
+      b.x * canvas.width,
+      b.y * canvas.height,
+      0,
+      b.x * canvas.width,
+      b.y * canvas.height,
+      b.r * span,
+    );
     g.addColorStop(0, `rgba(${b.color}, ${colors.blobAlpha})`);
     g.addColorStop(1, `rgba(${b.color}, 0)`);
     ctx.fillStyle = g;
@@ -62,7 +76,10 @@ const BENCH_PATTERNS = {
     const folds = Math.ceil((height + width * slope) / spacing);
     for (let i = 0; i < folds; i++) {
       const wave = (x: number) =>
-        (i + 0.55) * spacing - x * slope + 58 * dpr * Math.sin(x / (170 * dpr) + i * 1.9) + 26 * dpr * Math.sin(x / (83 * dpr) - i * 1.3);
+        (i + 0.55) * spacing -
+        x * slope +
+        58 * dpr * Math.sin(x / (170 * dpr) + i * 1.9) +
+        26 * dpr * Math.sin(x / (83 * dpr) - i * 1.3);
       const edge = new Path2D();
       for (let x = 0; x <= width + 8 * dpr; x += 8 * dpr) edge.lineTo(x, wave(x));
       const fold = new Path2D(edge);

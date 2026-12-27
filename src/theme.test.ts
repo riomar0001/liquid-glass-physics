@@ -39,22 +39,31 @@ function tokens(selector: string): Record<string, string> {
   return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
 }
 
-const PAGE: Record<Theme, Record<string, string>> = { light: tokens(":root"), dark: tokens(':root[data-theme="dark"]') };
-const PARTS: Record<Theme, Record<string, string>> = { light: tokens(".parts"), dark: tokens(':root[data-theme="dark"] .parts') };
-
+const PAGE: Record<Theme, Record<string, string>> = {
+  light: tokens(":root"),
+  dark: tokens(':root[data-theme="dark"]'),
+};
+const PARTS: Record<Theme, Record<string, string>> = {
+  light: tokens(".parts"),
+  dark: tokens(':root[data-theme="dark"] .parts'),
+};
 
 describe.each(["light", "dark"] as const)("%s theme", (theme) => {
   const t = PAGE[theme];
 
-  test.each(["ink", "ink-soft", "cobalt", "pass", "fail"])("--%s text meets WCAG AA (4.5:1) on paper and surface", (name) => {
-    for (const bg of ["paper", "surface"]) {
-      expect(contrastRatio(t[name] ?? "missing", t[bg] ?? "missing")).toBeGreaterThanOrEqual(4.5);
-    }
-  });
+  test.each(["ink", "ink-soft", "cobalt", "pass", "fail"])(
+    "--%s text meets WCAG AA (4.5:1) on paper and surface",
+    (name) => {
+      for (const bg of ["paper", "surface"]) {
+        expect(contrastRatio(t[name] ?? "missing", t[bg] ?? "missing")).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
 
   test("text on the glass controls meets 4.5:1 across the whole bench", () => {
     for (const bg of SCENES[theme].bench.colors) {
-      for (const text of [t.ink, PARTS[theme]["ink-soft"]]) expect(contrastRatio(text ?? "missing", bg)).toBeGreaterThanOrEqual(4.5);
+      for (const text of [t.ink, PARTS[theme]["ink-soft"]])
+        expect(contrastRatio(text ?? "missing", bg)).toBeGreaterThanOrEqual(4.5);
     }
   });
 

@@ -109,7 +109,8 @@ function wireMenu(morph: HTMLElement): void {
   trigger.addEventListener("click", () => setOpen(true, true));
   let press: { id: number; x: number; y: number; hold: number } | null = null;
   const itemAt = (e: PointerEvent) => items.find((b) => b.contains(document.elementFromPoint(e.clientX, e.clientY)));
-  const mark = (item: HTMLButtonElement | undefined) => items.forEach((b) => b.classList.toggle("under-finger", b === item));
+  const mark = (item: HTMLButtonElement | undefined) =>
+    items.forEach((b) => b.classList.toggle("under-finger", b === item));
   const release = () => {
     if (press) clearTimeout(press.hold);
     press = null;
@@ -121,7 +122,12 @@ function wireMenu(morph: HTMLElement): void {
   morph.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     release();
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY, hold: window.setTimeout(() => setOpen(true, true), HOLD_MS) };
+    press = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      hold: window.setTimeout(() => setOpen(true, true), HOLD_MS),
+    };
     morph.setPointerCapture(e.pointerId);
     if (isOpen()) mark(itemAt(e));
   });
@@ -154,7 +160,8 @@ function wireMenu(morph: HTMLElement): void {
     item.addEventListener("click", () => {
       for (const b of items) b.setAttribute("aria-current", String(b === item));
       const icon = find(item, "use", SVGUseElement).getAttribute("href") ?? "";
-      for (const use of [find(trigger, "use", SVGUseElement), find(screen, ".screen-shape use", SVGUseElement)]) use.setAttribute("href", icon);
+      for (const use of [find(trigger, "use", SVGUseElement), find(screen, ".screen-shape use", SVGUseElement)])
+        use.setAttribute("href", icon);
       find(trigger, "span", HTMLSpanElement).textContent = item.textContent.trim();
       setOpen(false, true);
     });
