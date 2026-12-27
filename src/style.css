@@ -14,7 +14,6 @@
   --rule: #c9d3db;
   --cobalt: #2d5bd7;
   --cobalt-tint: #e6edfb;
-  --sodium: #f2b705;
   --pass: #1e7a4c;
   --fail: #b3261e;
   --surface: #ffffff;
@@ -65,7 +64,6 @@
   --slider-fill: #0a84ff;
   --glass: #151c21;
   --glass-amount: 0.3;
-  --thumb-amount: 0.98;
   --track: rgb(230 237 242 / 0.26);
   --drop: 0 0 0 1px rgb(0 0 0 / 0.25), 0 8px 20px rgb(0 0 0 / 0.35);
   --drop-large: 0 0 0 1px rgb(0 0 0 / 0.25), 0 18px 40px rgb(0 0 0 / 0.5);
@@ -216,12 +214,12 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 .parts input[type="range"] { width: 100%; height: 2rem; margin: 0; font: inherit; accent-color: var(--slider-fill); cursor: pointer; border-radius: 999px; }
 .parts input[type="range"]:disabled { cursor: default; --fill: var(--track); }
-.glassy input[type="range"]:not(.scrubber) { appearance: none; background: transparent; --tint: #ffffff; --tint-amount: var(--thumb-amount); --gel: 0; transition: --lift var(--lens-out); }
+.glassy input[type="range"]:not(.scrubber) { appearance: none; background: transparent; --tint: #ffffff; --tint-amount: var(--thumb-amount); --gel: 0; --thumb-stretch: scale(calc((1 + 0.6 * var(--lift)) * (1 + var(--gel))), calc((1 + 0.6 * var(--lift)) * (1 - var(--gel) / 2))); transition: --lift var(--lens-out); }
 /* At rest a thumb is a quiet white pill; a press lifts it into a clear lens over the value it sets. */
 .glassy input[type="range"]:not(.scrubber):active { --lift: 1; transition: --lift var(--lens-in); }
 /* The canvas draws the visible thumb; these only take the pointer. One rule per engine: an unknown selector drops the whole list. */
-.glassy input[type="range"]:not(.scrubber)::-webkit-slider-thumb { appearance: none; width: 2.25em; height: 1.5em; border: 0; border-radius: 999px; background: transparent; box-shadow: var(--drop); transform: scale(calc((1 + 0.6 * var(--lift)) * (1 + var(--gel))), calc((1 + 0.6 * var(--lift)) * (1 - var(--gel) / 2))); }
-.glassy input[type="range"]:not(.scrubber)::-moz-range-thumb { width: 2.25em; height: 1.5em; border: 0; border-radius: 999px; background: transparent; box-shadow: var(--drop); transform: scale(calc((1 + 0.6 * var(--lift)) * (1 + var(--gel))), calc((1 + 0.6 * var(--lift)) * (1 - var(--gel) / 2))); }
+.glassy input[type="range"]:not(.scrubber)::-webkit-slider-thumb { appearance: none; width: 2.25em; height: 1.5em; border: 0; border-radius: 999px; background: transparent; box-shadow: var(--drop); transform: var(--thumb-stretch); }
+.glassy input[type="range"]:not(.scrubber)::-moz-range-thumb { width: 2.25em; height: 1.5em; border: 0; border-radius: 999px; background: transparent; box-shadow: var(--drop); transform: var(--thumb-stretch); }
 
 /* Sizes, growth and timing measured from the iOS switch: a 64 × 28 pt track, a 37 × 24 pt thumb, a 58 × 39 pt lens. */
 .switch { --at: 0; position: relative; display: inline-block; flex: none; width: 4em; height: 1.75em; touch-action: pan-y; }
@@ -330,8 +328,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   border-radius: 20px;
 }
 .workbench > .controls { grid-row: 1 / span 2; grid-column: 2; }
-.gallery-head { grid-column: 1 / -1; }
-.gallery-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; }
+.gallery-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; }
 .gallery-head h2 { flex-basis: 100%; margin: 0; }
 .gallery-head .segments { flex: 0 1 21rem; font-size: 0.875rem; }
 .gallery-head p { flex: 1 1 20rem; margin: 0; color: var(--ink-soft); }
