@@ -36,7 +36,7 @@
   --touch-glow: 0.85;
   /* How long any thumb takes to lift into a lens and to turn solid again: switches, sliders and tab bars alike. */
   --lens-in: 130ms ease-out;
-  --lens-out: 200ms ease-in-out;
+  --lens-out: 280ms ease-in-out;
   /* Timed from Apple's "Meet Liquid Glass": quick to answer, one soft overshoot, settled in about half a second. */
   --spring: linear(0, 0.063, 0.226, 0.436 12%, 0.809, 1.018 27%, 1.083, 1.102, 1.093 42%, 1.028 55%, 0.996, 0.989 70%, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -417,10 +417,10 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .screen-shape { position: absolute; right: 12%; top: 50%; width: 7em; height: 7em; translate: 0 -50%; stroke-width: 0.6; color: var(--ink-soft); }
 .morph { position: absolute; left: 1em; bottom: 1em; width: 6.5em; height: 2.75em; border-radius: 1.375em; overflow: hidden; }
 .parts .morph[data-open] { width: 11em; height: 12.5em; border-radius: 1.75em; box-shadow: var(--drop-large); animation: bloom 440ms linear; }
-.morph.closing { animation: gather 340ms linear; }
+.morph.closing { animation: gather 420ms linear; }
 .morph button { display: flex; align-items: center; gap: 0.75em; padding: 0 0.9em; background: none; border-radius: 1em; font-weight: 500; }
 .morph button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -3px; }
-.morph-trigger { position: absolute; inset: 0; width: 100%; transition: opacity 160ms 170ms, filter 160ms 170ms; }
+.morph-trigger { position: absolute; inset: 0; width: 100%; transition: opacity 180ms 220ms, filter 180ms 220ms; }
 .morph-menu { position: absolute; left: 0; bottom: 0; width: 11em; height: 12.5em; padding: 0.5em; display: grid; opacity: 0; filter: blur(8px); scale: 0.85; transform-origin: 30% 80%; transition: opacity 90ms, filter 90ms, scale 140ms; }
 .morph-menu button:hover, .morph-menu button[aria-current="true"] { background: rgb(20 24 40 / 0.08); }
 :root[data-theme="dark"] .morph-menu button:is(:hover, [aria-current="true"]) { background: rgb(255 255 255 / 0.12); }

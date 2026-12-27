@@ -19,8 +19,8 @@ const HUES = Array.from({ length: 13 }, (_, i) => `hsl(${i * 30} 85% 52%)`);
 /** Time for the back of a moving thumb to catch up with its front, and the most it may stretch meanwhile. */
 const GEL_CATCH_UP_MS = 70;
 const GEL_MAX = 0.4;
-/** A tapped switch turns to a clear lens, crosses and turns solid again within this time, as on iOS. */
-const SWITCH_TRAVEL_MS = 400;
+/** A tapped switch turns to a clear lens, crosses and turns solid again within this time, a little slower than iOS. */
+const SWITCH_TRAVEL_MS = 500;
 
 /** What the glass is made of now, and the picture behind it; key changes whenever paint would draw something new. */
 export type SurfaceScene = { material: GlassMaterial; key: string; paint(canvas: HTMLCanvasElement, dpr: number): void };
