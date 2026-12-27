@@ -1,6 +1,20 @@
-export type GlassState = {
-  /** Panel rectangle and corner radius, CSS px relative to the canvas. */
-  panel: { x: number; y: number; w: number; h: number; radius: number };
+/** One piece of glass: its rectangle and corner radius, CSS px relative to the canvas. */
+export type GlassPanel = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  radius: number;
+  /** Shrinks thickness and bezel together, so a small part is a scaled-down copy of a large one. */
+  scale: number;
+  /** Colour in the glass, 0–1 RGB, and how much of it replaces what is seen through; a design choice. */
+  tint: readonly [number, number, number, number];
+};
+
+export const CLEAR_TINT = [1, 1, 1, 0.06] as const;
+
+/** What every piece of glass in a scene shares. */
+export type GlassMaterial = {
   n: number;
   /** n_blue − n_red: red refracts at n − dispersion/2, blue at n + dispersion/2, green at n. */
   dispersion: number;
@@ -18,7 +32,8 @@ export type GlassState = {
 };
 
 export type GlassRenderer = {
-  render(state: GlassState): void;
+  /** Draws the backdrop, then the panels in order. Later panels cover earlier ones. */
+  render(material: GlassMaterial, panels: readonly GlassPanel[]): void;
   setBackground(background: HTMLCanvasElement): void;
   dispose(): void;
 };
@@ -53,10 +68,18 @@ void main() {
 }
 `;
 
+const BACKDROP = `#version 300 es
+precision highp float;
+uniform sampler2D uSrc;
+uniform vec2 uRes;
+out vec4 outColor;
+void main() { outColor = vec4(texture(uSrc, vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes).rgb, 1.0); }
+`;
+
+// shortcut: glass over glass bends the backdrop, not the lower panel; copy the framebuffer between panels if that shows.
 // The same formulas as src/physics.ts (squircle bezel, Snell's law, exact Fresnel), evaluated per pixel.
 const FRAGMENT = `#version 300 es
 precision highp float;
-uniform sampler2D uBg;
 uniform sampler2D uBlurred;
 uniform vec2 uRes;
 uniform vec4 uPanel;
@@ -70,13 +93,13 @@ uniform bool uSnell;
 uniform bool uFresnel;
 uniform vec2 uLight;
 uniform vec3 uSky;
+uniform vec4 uTint;
 out vec4 outColor;
 
 // The light is a bright band on the horizon at the chosen angle. The rim faces the horizon, so only the rim
 // reflects it, in proportion to its Fresnel reflectance; the far rim gets a share, as light that crossed the glass.
 const float LIGHT_BRIGHTNESS = 1.6;
 const float FAR_RIM_SHARE = 0.5;
-const float TINT = 0.06;
 const float FALLBACK_HIGHLIGHT = 0.55;
 
 float roundedBox(vec2 p, vec2 centre, vec2 halfSize, float r) {
@@ -100,8 +123,6 @@ float fresnelR(float cosI, float n1, float n2) {
 // Kept at ≥ 1 so a low n with high dispersion never asks red to leave a denser medium.
 vec3 channelN() { return max(vec3(1.0), uN + uDispersion * vec3(-0.5, 0.0, 0.5)); }
 
-vec3 sampleBg(vec2 p) { return texture(uBg, clamp(p / uRes, vec2(0.0), vec2(1.0))).rgb; }
-
 // The backdrop after the two blur passes in createGlass.
 vec3 blurred(vec2 p) { return texture(uBlurred, clamp(p / uRes, vec2(0.0), vec2(1.0))).rgb; }
 
@@ -111,8 +132,7 @@ void main() {
   vec2 centre = uPanel.xy + halfSize;
   float r = min(uRadius, min(halfSize.x, halfSize.y));
   float sdf = roundedBox(p, centre, halfSize, r);
-  vec3 outside = sampleBg(p);
-  if (sdf > 1.0) { outColor = vec4(outside, 1.0); return; }
+  if (sdf > 1.0) discard;
 
   vec2 e = vec2(0.5, 0.0);
   vec2 grad = vec2(roundedBox(p + e.xy, centre, halfSize, r) - roundedBox(p - e.xy, centre, halfSize, r),
@@ -134,7 +154,7 @@ void main() {
   // A convex rim bends rays inward, so each pixel shows the backdrop from deeper inside the panel; each colour
   // bends by its own index, so blue lands deeper than red.
   vec3 c = vec3(blurred(p - g * shifts.r).r, blurred(p - g * shifts.g).g, blurred(p - g * shifts.b).b);
-  c = mix(c, vec3(1.0), TINT);
+  c = mix(c, uTint.rgb, uTint.a);
 
   if (uFresnel) {
     vec3 N = normalize(vec3(g * slope, 1.0));
@@ -157,7 +177,7 @@ void main() {
   }
 
   float coverage = clamp(0.5 - sdf, 0.0, 1.0);
-  outColor = vec4(mix(outside, clamp(c, 0.0, 1.0), coverage), 1.0);
+  outColor = vec4(clamp(c, 0.0, 1.0), coverage);
 }
 `;
 
@@ -182,7 +202,7 @@ function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram {
   const fs = compile(gl, gl.FRAGMENT_SHADER, fragment);
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
-  // Both programs share one vertex array, so the position attribute must sit in the same slot in each.
+  // All programs share one vertex array, so the position attribute must sit in the same slot in each.
   gl.bindAttribLocation(program, POSITION_SLOT, "aPos");
   gl.linkProgram(program);
   gl.deleteShader(vs);
@@ -195,26 +215,36 @@ function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram {
   return program;
 }
 
-function validate(state: GlassState): void {
-  const { panel, n, dispersion, thickness, bezel, blur, light, sky } = state;
-  const finite = [panel.x, panel.y, panel.w, panel.h, panel.radius, n, dispersion, thickness, bezel, blur, light.x, light.y, ...sky].every(Number.isFinite);
-  if (!finite || sky.some((c) => c < 0 || c > 1) || panel.w <= 0 || panel.h <= 0 || panel.radius < 0 || n < 1 || dispersion < 0 || thickness <= 0 || bezel <= 0 || blur < 0) {
-    throw new RangeError(`glass: invalid state ${JSON.stringify(state)}`);
+function validateMaterial(material: GlassMaterial): void {
+  const { n, dispersion, thickness, bezel, blur, light, sky } = material;
+  const finite = [n, dispersion, thickness, bezel, blur, light.x, light.y, ...sky].every(Number.isFinite);
+  if (!finite || sky.some((c) => c < 0 || c > 1) || n < 1 || dispersion < 0 || thickness <= 0 || bezel <= 0 || blur < 0) {
+    throw new RangeError(`glass: invalid material ${JSON.stringify(material)}`);
   }
 }
 
-/** Draws the background and a glass panel over it. Returns null where WebGL2 or the shader is unavailable. */
+function validatePanel(panel: GlassPanel): void {
+  const { x, y, w, h, radius, scale, tint } = panel;
+  const finite = [x, y, w, h, radius, scale, ...tint].every(Number.isFinite);
+  if (!finite || w <= 0 || h <= 0 || radius < 0 || scale <= 0 || tint.some((c) => c < 0 || c > 1)) {
+    throw new RangeError(`glass: invalid panel ${JSON.stringify(panel)}`);
+  }
+}
+
+/** Draws the background and glass panels over it. Returns null where WebGL2 or the shader is unavailable. */
 export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasElement): GlassRenderer | null {
-  const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: false });
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) {
     console.warn("[glass] WebGL2 unavailable");
     return null;
   }
   let program: WebGLProgram;
   let blurProgram: WebGLProgram;
+  let backdropProgram: WebGLProgram;
   try {
     program = link(gl, FRAGMENT);
     blurProgram = link(gl, BLUR);
+    backdropProgram = link(gl, BACKDROP);
   } catch (err) {
     console.warn("[glass]", err);
     return null;
@@ -255,12 +285,13 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
     if (!(bg.width > 0 && bg.height > 0)) throw new RangeError(`glass: background has no pixels (${bg.width}×${bg.height})`);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bg);
+    blurredSigma = Number.NaN;
+    if (size.w === bg.width && size.h === bg.height) return;
     size = { w: bg.width, h: bg.height };
     for (const tex of passTextures) {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size.w, size.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     }
-    blurredSigma = Number.NaN;
   };
   upload(background);
 
@@ -291,41 +322,59 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
     blurredSigma = sigma;
   };
 
+  const backdropLoc = { src: gl.getUniformLocation(backdropProgram, "uSrc"), res: gl.getUniformLocation(backdropProgram, "uRes") };
   const loc = (name: string) => gl.getUniformLocation(program, name);
   const u = {
     res: loc("uRes"), panel: loc("uPanel"), radius: loc("uRadius"), bezel: loc("uBezel"), thickness: loc("uThickness"),
-    n: loc("uN"), dispersion: loc("uDispersion"), bg: loc("uBg"), blurred: loc("uBlurred"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"), sky: loc("uSky"),
+    n: loc("uN"), dispersion: loc("uDispersion"), blurred: loc("uBlurred"), dpr: loc("uDpr"), snell: loc("uSnell"), fresnel: loc("uFresnel"), light: loc("uLight"), sky: loc("uSky"), tint: loc("uTint"),
   };
 
   return {
-    render(state) {
-      validate(state);
+    render(material, panels) {
+      validateMaterial(material);
+      panels.forEach(validatePanel);
       const dpr = canvas.width / Math.max(1, canvas.clientWidth);
-      const sigma = state.blur * dpr;
+      const sigma = material.blur * dpr;
       const sharp = sigma < 0.5;
       if (!sharp && sigma !== blurredSigma) blurBackdrop(sigma);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(program);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, sharp ? texture : passTextures[1]);
-      gl.uniform1i(u.bg, 0);
-      gl.uniform1i(u.blurred, 1);
       gl.bindVertexArray(vao);
-      gl.uniform2f(u.res, canvas.width, canvas.height);
-      gl.uniform4f(u.panel, state.panel.x * dpr, state.panel.y * dpr, state.panel.w * dpr, state.panel.h * dpr);
-      gl.uniform1f(u.radius, state.panel.radius * dpr);
-      gl.uniform1f(u.bezel, state.bezel * dpr);
-      gl.uniform1f(u.thickness, state.thickness * dpr);
-      gl.uniform1f(u.n, state.n);
-      gl.uniform1f(u.dispersion, state.dispersion);
-      gl.uniform1f(u.dpr, dpr);
-      gl.uniform1i(u.snell, state.snell ? 1 : 0);
-      gl.uniform1i(u.fresnel, state.fresnel ? 1 : 0);
-      gl.uniform2f(u.light, state.light.x, state.light.y);
-      gl.uniform3f(u.sky, ...state.sky);
+      gl.activeTexture(gl.TEXTURE0);
+
+      gl.useProgram(backdropProgram);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.uniform1i(backdropLoc.src, 0);
+      gl.uniform2f(backdropLoc.res, canvas.width, canvas.height);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.useProgram(program);
+      gl.bindTexture(gl.TEXTURE_2D, sharp ? texture : passTextures[1]);
+      gl.uniform1i(u.blurred, 0);
+      gl.uniform2f(u.res, canvas.width, canvas.height);
+      gl.uniform1f(u.n, material.n);
+      gl.uniform1f(u.dispersion, material.dispersion);
+      gl.uniform1f(u.dpr, dpr);
+      gl.uniform1i(u.snell, material.snell ? 1 : 0);
+      gl.uniform1i(u.fresnel, material.fresnel ? 1 : 0);
+      gl.uniform2f(u.light, material.light.x, material.light.y);
+      gl.uniform3f(u.sky, ...material.sky);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.SCISSOR_TEST);
+      for (const { x, y, w, h, radius, scale, tint } of panels) {
+        const left = Math.floor(x * dpr) - 1;
+        const bottom = Math.floor(canvas.height - (y + h) * dpr) - 1;
+        gl.scissor(left, bottom, Math.ceil(w * dpr) + 3, Math.ceil(h * dpr) + 3);
+        gl.uniform4f(u.panel, x * dpr, y * dpr, w * dpr, h * dpr);
+        gl.uniform1f(u.radius, radius * dpr);
+        gl.uniform1f(u.bezel, material.bezel * scale * dpr);
+        gl.uniform1f(u.thickness, material.thickness * scale * dpr);
+        gl.uniform4f(u.tint, ...tint);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.BLEND);
     },
     setBackground: upload,
     dispose() {
@@ -333,6 +382,7 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
       for (const tex of passTextures) gl.deleteTexture(tex);
       for (const fb of framebuffers) gl.deleteFramebuffer(fb);
       gl.deleteProgram(blurProgram);
+      gl.deleteProgram(backdropProgram);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);

@@ -1,6 +1,6 @@
 import { drawBackground } from "./background";
 import { runChecks } from "./checks";
-import { createGlass, type GlassState } from "./glass";
+import { CLEAR_TINT, createGlass, type GlassMaterial, type GlassPanel } from "./glass";
 import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt, tiltStartMode } from "./light";
 import { typesetMath } from "./math";
 import { fresnel } from "./physics";
@@ -61,8 +61,8 @@ const presets = [...document.querySelectorAll<HTMLButtonElement>(".presets butto
 const shapeRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="shape"]')];
 let shapeName: ShapeName = "rectangle";
 
-const state: GlassState = {
-  panel: { x: 0, y: 0, ...SHAPES.rectangle },
+const state: GlassMaterial & { panel: GlassPanel } = {
+  panel: { x: 0, y: 0, ...SHAPES.rectangle, scale: 1, tint: CLEAR_TINT },
   n: 1.5,
   dispersion: 0.05,
   thickness: 56,
@@ -139,7 +139,7 @@ function scheduleRender(): void {
   if (!renderer || frame) return;
   frame = requestAnimationFrame(() => {
     frame = 0;
-    renderer?.render(state);
+    renderer?.render(state, [state.panel]);
   });
 }
 
