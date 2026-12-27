@@ -144,13 +144,14 @@ export function createSurface(host: HTMLElement, scene: () => SurfaceScene): Gla
         el.style.setProperty("--gel", stretch.toFixed(3));
         const w = rest.w * (1 + LIFT_GROWTH * lift) * (1 + stretch);
         const h = rest.h * (1 + LIFT_GROWTH * lift) * (1 - stretch / 2);
-        const trackH = RANGE_TRACK_HEIGHT * em * (el.dataset.hue === undefined ? 1 : 2);
+        const isHue = el.dataset.hue !== undefined;
+        const trackH = RANGE_TRACK_HEIGHT * em * (isHue ? 2 : 1);
         const track = { x: rect.x, y: rect.y + (rect.h - trackH) / 2, h: trackH, radius: trackH / 2 };
-        if (el.dataset.hue === undefined) {
+        if (isHue) {
+          tracks.push({ ...track, w: rect.w, colors: HUES });
+        } else {
           tracks.push({ ...track, w: rect.w, colors: [style.getPropertyValue("--track")] });
           tracks.push({ ...track, w: centre, colors: [style.getPropertyValue("--fill")] });
-        } else {
-          tracks.push({ ...track, w: rect.w, colors: HUES });
         }
         panels.push({ x: rect.x + centre - w / 2, y: rect.y + (rect.h - h) / 2, w, h, radius: h / 2, scale: partScale(w, h), ...finish });
         continue;

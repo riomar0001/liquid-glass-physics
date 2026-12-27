@@ -65,6 +65,11 @@ export function endCorrection(lens: DOMRectReadOnly, bar: DOMRectReadOnly): numb
   return Math.max(0, bar.left - margin - lens.left) + Math.min(0, bar.right + margin - lens.right);
 }
 
+/** Centre of box in the pixels of a canvas that starts at origin. */
+function centreIn(origin: DOMRectReadOnly, box: DOMRectReadOnly, dpr: number): { x: number; y: number } {
+  return { x: (box.left + box.width / 2 - origin.left) * dpr, y: (box.top + box.height / 2 - origin.top) * dpr };
+}
+
 export type Lens = {
   /** Draws the lens over what the surface below has just drawn. Returns whether it is still moving. */
   draw(below: HTMLCanvasElement, dpr: number, material: GlassMaterial, elapsedMs: number): boolean;
@@ -94,12 +99,13 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
   bar.classList.add("has-lens");
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const last = labels.length - 1;
+  let target = 0;
   /** The checked tab, or where the lens already is while none is checked. */
   const chosen = () => {
     const i = radios.findIndex((r) => r?.checked);
     return i < 0 ? target : i;
   };
-  let target = 0;
   let motion: Motion = { x: chosen(), v: 0 };
   let shape: Motion = { x: 0, v: 0 };
   let liftedAt = 0;
@@ -107,7 +113,6 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
     if (!bar.classList.contains("lifted")) liftedAt = performance.now();
     bar.classList.add("lifted");
   };
-  const last = labels.length - 1;
   let pointer: number | null = null;
 
   const follow = (e: PointerEvent) => {
@@ -135,7 +140,7 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
   });
   bar.addEventListener("pointerup", (e) => {
     if (e.pointerId !== pointer) return;
-    const radio = radios[Math.min(labels.length - 1, Math.max(0, Math.round(target)))];
+    const radio = radios[Math.round(target)];
     // The bar captured the pointer, so the browser's own click lands on the bar and not on a label.
     radio?.focus({ preventScroll: true });
     radio?.click();
@@ -151,20 +156,21 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
   });
 
   const paintLabel = (label: HTMLElement, origin: DOMRect, dpr: number, lifted: number, color: string) => {
-    const whole = label.getBoundingClientRect();
+    const middle = centreIn(origin, label.getBoundingClientRect(), dpr);
     const grown = 1 + LABEL_GROWTH * lifted;
     ctx.save();
-    ctx.translate((whole.left + whole.width / 2 - origin.left) * dpr, (whole.top + whole.height / 2 - origin.top) * dpr);
+    ctx.translate(middle.x, middle.y);
     ctx.scale(grown, grown);
-    ctx.translate(-(whole.left + whole.width / 2 - origin.left) * dpr, -(whole.top + whole.height / 2 - origin.top) * dpr);
+    ctx.translate(-middle.x, -middle.y);
     ctx.strokeStyle = ctx.fillStyle = color;
     const svg = label.querySelector("svg");
     const symbol = document.querySelector(svg?.querySelector("use")?.getAttribute("href") ?? ":not(*)");
     if (svg && symbol) {
       const box = svg.getBoundingClientRect();
+      const at = centreIn(origin, box, dpr);
       const scale = (box.width / 24) * dpr;
       ctx.save();
-      ctx.translate((box.left + box.width / 2 - origin.left) * dpr, (box.top + box.height / 2 - origin.top) * dpr);
+      ctx.translate(at.x, at.y);
       ctx.scale(scale, scale);
       ctx.translate(-12, -12);
       ctx.lineWidth = 1.75;
@@ -179,12 +185,13 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
     const text = label.querySelector("span");
     if (!text) throw new Error("lens: a .segments label needs its text in a span");
     const box = text.getBoundingClientRect();
+    const at = centreIn(origin, box, dpr);
     const style = getComputedStyle(text);
     const size = parseFloat(style.fontSize) * (box.width / Math.max(1, text.offsetWidth)) * dpr;
     ctx.font = `600 ${size}px ${style.fontFamily}`;
     ctx.textAlign = "center";
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = ctx.measureText("x");
-    ctx.fillText(text.textContent ?? "", (box.left + box.width / 2 - origin.left) * dpr, (box.top + box.height / 2 - origin.top) * dpr + (up - down) / 2);
+    ctx.fillText(text.textContent ?? "", at.x, at.y + (up - down) / 2);
     ctx.restore();
   };
 
@@ -192,10 +199,11 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
     draw(below, dpr, material, elapsedMs) {
       // Script and form resets check radios without an event.
       if (pointer === null) target = chosen();
+      const still = reducedMotion.matches;
       const spring = pointer === null ? SETTLE : FOLLOW;
-      motion = reducedMotion.matches ? { x: pointer === null ? target : Math.round(target), v: 0 } : springStep(motion, target, spring, elapsedMs);
-      const pull = reducedMotion.matches ? 0 : Math.min(MAX_STRETCH, Math.abs(motion.v) * STRETCH_PER_SPEED);
-      shape = reducedMotion.matches ? { x: 0, v: 0 } : springStep(shape, pull, GEL, elapsedMs);
+      motion = still ? { x: pointer === null ? target : Math.round(target), v: 0 } : springStep(motion, target, spring, elapsedMs);
+      const pull = Math.min(MAX_STRETCH, Math.abs(motion.v) * STRETCH_PER_SPEED);
+      shape = still ? { x: 0, v: 0 } : springStep(shape, pull, GEL, elapsedMs);
       const travelling = Math.abs(motion.x - target) > 0.004 || Math.abs(motion.v) > 0.04;
       if (!travelling) motion = { x: target, v: 0 };
       const wobbling = Math.abs(shape.x - pull) > 0.003 || Math.abs(shape.v) > 0.03;
@@ -210,7 +218,7 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
 
       const style = getComputedStyle(indicator);
       const lift = Math.min(1, Math.max(0, Number(style.getPropertyValue("--lens")) || 0));
-      const visible = lift > 0 && !reducedMotion.matches;
+      const visible = lift > 0 && !still;
       bar.classList.toggle("lensing", visible);
       if (!visible) return moving;
 
@@ -227,7 +235,7 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
       const shrink = 1 + (SEEN_THROUGH - 1) * lift;
       // The same number of pixels off each side, so the band inside the rim is as wide at the ends as above and below.
       const shrinkX = 1 - ((1 - shrink) * box.height) / box.width;
-      const centre = { x: (box.left + box.width / 2 - origin.left) * dpr, y: (box.top + box.height / 2 - origin.top) * dpr };
+      const centre = centreIn(origin, box, dpr);
       ctx.setTransform(shrinkX, 0, 0, shrink, centre.x * (1 - shrinkX), centre.y * (1 - shrink));
       ctx.drawImage(below, (belowBox.left - origin.left) * dpr, (belowBox.top - origin.top) * dpr);
       ctx.resetTransform();

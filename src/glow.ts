@@ -1,8 +1,9 @@
 import type { Glow } from "./glass";
 
 /**
- * Lights the glass inside host from under the pointer while it presses a [data-glass] element, other than a .segments bar, which answers with its lens. style.css fades the
- * registered --glow property in and out with the .touched class; the returned function reads the glow of this frame.
+ * Lights the glass inside host from under the pointer while it presses a [data-glass] element, other than a .segments
+ * bar, which answers with its lens. style.css fades the registered --glow property in and out with the .touched class;
+ * the returned function reads the glow of this frame.
  */
 export function trackGlow(host: HTMLElement, onChange: () => void): () => Glow {
   const at = { x: 0, y: 0 };

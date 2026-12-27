@@ -93,8 +93,9 @@ function wireMenu(morph: HTMLElement): void {
   if (!screen) throw new Error("gallery: .morph has no parent");
   const items = [...list.querySelectorAll("button")];
 
+  const isOpen = () => "open" in morph.dataset;
   const setOpen = (open: boolean, focus: boolean) => {
-    if (open === ("open" in morph.dataset)) return;
+    if (open === isOpen()) return;
     if (open) morph.dataset.open = "";
     else delete morph.dataset.open;
     // Closing plays an animation of its own, which must not run when the page first loads.
@@ -122,10 +123,10 @@ function wireMenu(morph: HTMLElement): void {
     release();
     press = { id: e.pointerId, x: e.clientX, y: e.clientY, hold: window.setTimeout(() => setOpen(true, true), HOLD_MS) };
     morph.setPointerCapture(e.pointerId);
-    if ("open" in morph.dataset) mark(itemAt(e));
+    if (isOpen()) mark(itemAt(e));
   });
   morph.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== press?.id || !("open" in morph.dataset)) return;
+    if (e.pointerId !== press?.id || !isOpen()) return;
     mark(itemAt(e));
     morph.classList.add("pulled");
     morph.style.setProperty("--pull-x", menuPull(e.clientX - press.x).toFixed(2));
@@ -133,7 +134,7 @@ function wireMenu(morph: HTMLElement): void {
   });
   morph.addEventListener("pointerup", (e) => {
     if (e.pointerId !== press?.id) return;
-    const wasOpen = "open" in morph.dataset;
+    const wasOpen = isOpen();
     const item = wasOpen ? itemAt(e) : undefined;
     release();
     if (item) item.click();

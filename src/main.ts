@@ -30,6 +30,10 @@ function readNumber(input: HTMLInputElement): number {
   return v;
 }
 
+function radiosNamed(name: string): HTMLInputElement[] {
+  return [...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)];
+}
+
 const stage = byId("stage", HTMLElement);
 const canvas = byId("glass", HTMLCanvasElement);
 const panelEl = byId("panel", HTMLDivElement);
@@ -66,14 +70,10 @@ const readoutN = byId("readout-n", HTMLSpanElement);
 const readoutR = byId("readout-r", HTMLSpanElement);
 const shiftPlot = byId("shift-plot", HTMLCanvasElement);
 const fresnelPlot = byId("fresnel-plot", HTMLCanvasElement);
-const patternRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="background"]')];
-function chosenPattern(): BenchPattern {
-  const value = patternRadios.find((r) => r.checked)?.value ?? "";
-  if (!isBenchPattern(value)) throw new Error(`main: no known background selected ("${value}")`);
-  return value;
-}
-const materialRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="material"]')];
-const shapeRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="shape"]')];
+const patternRadios = radiosNamed("background");
+const materialRadios = radiosNamed("material");
+const shapeRadios = radiosNamed("shape");
+const themeRadios = radiosNamed("theme");
 let shapeName: ShapeName = "rectangle";
 
 const state: GlassMaterial & { panel: GlassPanel } = {
@@ -89,6 +89,12 @@ const state: GlassMaterial & { panel: GlassPanel } = {
   lightDensity: 1,
   sky: SCENES.light.sky,
 };
+
+function chosenPattern(): BenchPattern {
+  const value = patternRadios.find((r) => r.checked)?.value ?? "";
+  if (!isBenchPattern(value)) throw new Error(`main: no known background selected ("${value}")`);
+  return value;
+}
 
 function renderChecks(): void {
   const body = byId("checks-body", HTMLTableSectionElement);
@@ -131,8 +137,9 @@ function reshape(): void {
   const checked = shapeRadios.find((r) => r.checked);
   if (!checked || !isShapeName(checked.value)) throw new Error(`main: no known shape selected (${checked?.value})`);
   shapeName = checked.value;
-  sizeOut.value = `${readNumber(sizeInput)}%`;
-  gallery.style.setProperty("--size", String(readNumber(sizeInput) / 100));
+  const percent = readNumber(sizeInput);
+  sizeOut.value = `${percent}%`;
+  gallery.style.setProperty("--size", String(percent / 100));
   clampPanel();
   state.panel.x = cx - state.panel.w / 2;
   state.panel.y = cy - state.panel.h / 2;
@@ -268,10 +275,11 @@ type OrientationPermission = { requestPermission?: () => Promise<"granted" | "de
 /** Phones only: a fixed room light seen through a tilting screen. */
 function wireTilt(): void {
   const hasMotionEvents = "DeviceOrientationEvent" in window;
+  const requestPermission = hasMotionEvents ? (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission : undefined;
   const mode = tiltStartMode({
     hasMotionEvents,
     touchScreen: window.matchMedia("(pointer: coarse)").matches,
-    needsPermission: hasMotionEvents && typeof (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission === "function",
+    needsPermission: typeof requestPermission === "function",
   });
   if (mode === "off") return;
   tiltGroup.hidden = false;
@@ -281,10 +289,9 @@ function wireTilt(): void {
       setTilt(false, "");
       return;
     }
-    const request = (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission;
-    if (request) {
+    if (requestPermission) {
       try {
-        if ((await request.call(DeviceOrientationEvent)) !== "granted") {
+        if ((await requestPermission.call(DeviceOrientationEvent)) !== "granted") {
           setTilt(false, "Motion access is off. Allow motion access for this site in your browser settings, then try again.");
           return;
         }
@@ -304,7 +311,6 @@ function drawPlots(): void {
 }
 
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-const themeRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="theme"]')];
 let themePref: ThemePref = readThemePref();
 let theme: Theme = resolveTheme(themePref, darkQuery.matches);
 
@@ -328,12 +334,17 @@ function saveThemePref(pref: ThemePref): void {
   }
 }
 
-/** Recolours the page, the backdrop, the plots and the glass's reflected sky. */
-function applyTheme(): void {
+/** Brings the page, the theme radios and the glass's reflected sky in line with the preference. */
+function syncTheme(): void {
   theme = resolveTheme(themePref, darkQuery.matches);
   document.documentElement.dataset.theme = theme;
   for (const radio of themeRadios) radio.checked = radio.value === themePref;
   state.sky = SCENES[theme].sky;
+}
+
+/** Recolours everything, the canvases included. */
+function applyTheme(): void {
+  syncTheme();
   resize();
   drawPlots();
 }
@@ -353,8 +364,7 @@ function wireTheme(): void {
 
 async function start(): Promise<void> {
   typesetMath(document);
-  state.sky = SCENES[theme].sky;
-  for (const radio of themeRadios) radio.checked = radio.value === themePref;
+  syncTheme();
   wireTheme();
   renderChecks();
   // The background sets formulas in Geist; drawing before it loads would bake in the fallback face.
