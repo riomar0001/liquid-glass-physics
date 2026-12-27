@@ -1,8 +1,12 @@
+const SKIP_SECONDS = 15;
+
 function formatValue(input: HTMLInputElement): string {
   const v = Number(input.value);
   switch (input.dataset.format) {
     case "percent":
       return `${v}%`;
+    case "degrees":
+      return `${v}°`;
     case "time":
       return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
     default:
@@ -10,8 +14,107 @@ function formatValue(input: HTMLInputElement): string {
   }
 }
 
-/** Makes the sample components work: toggles toggle, the stepper counts and sliders report their value. */
+function find<T extends Element>(host: Element, selector: string, type: new () => T): T {
+  const el = host.querySelector(selector);
+  if (!(el instanceof type)) throw new Error(`gallery: ${selector} missing or not a ${type.name}`);
+  return el;
+}
+
+/** Plays the picture: data-seconds holds the exact time for drawing, the scrubber the same time in whole seconds. */
+function wireMedia(media: HTMLElement): void {
+  const play = find(media, ".play", HTMLButtonElement);
+  const position = find(media, ".scrubber", HTMLInputElement);
+  const length = Number(position.max);
+  let seconds = Number(position.value);
+  let last = 0;
+
+  const show = () => {
+    media.dataset.seconds = String(seconds);
+    position.value = String(Math.floor(seconds));
+    // The input event tells the surface to redraw and the gallery to update the time shown.
+    position.dispatchEvent(new CustomEvent("input", { bubbles: true, detail: "playback" }));
+  };
+  const playing = () => "playing" in media.dataset;
+  const tick = (now: number) => {
+    if (!playing()) return;
+    seconds = Math.min(length, seconds + (now - last) / 1000);
+    last = now;
+    show();
+    if (seconds >= length) setPlaying(false);
+    else requestAnimationFrame(tick);
+  };
+  const setPlaying = (on: boolean) => {
+    if (on === playing()) return;
+    play.setAttribute("aria-label", on ? "Pause" : "Play");
+    if (!on) {
+      delete media.dataset.playing;
+      return;
+    }
+    if (seconds >= length) seconds = 0;
+    media.dataset.playing = "";
+    last = performance.now();
+    requestAnimationFrame(tick);
+  };
+
+  media.dataset.seconds = String(seconds);
+  play.addEventListener("click", () => setPlaying(!playing()));
+  for (const button of media.querySelectorAll<HTMLButtonElement>("[data-skip]")) {
+    button.addEventListener("click", () => {
+      seconds = Math.min(length, Math.max(0, seconds + Number(button.dataset.skip) * SKIP_SECONDS));
+      show();
+    });
+  }
+  position.addEventListener("input", (e) => {
+    if (e instanceof CustomEvent) return;
+    seconds = Number(position.value);
+    media.dataset.seconds = position.value;
+  });
+  new IntersectionObserver(([entry]) => {
+    if (entry && !entry.isIntersecting) setPlaying(false);
+  }).observe(media);
+}
+
+/** Opens the bubble into its menu and back. The closed half is inert, so focus only meets what can be seen. */
+function wireMenu(morph: HTMLElement): void {
+  const trigger = find(morph, ".morph-trigger", HTMLButtonElement);
+  const list = find(morph, ".morph-menu", HTMLElement);
+  const items = [...list.querySelectorAll("button")];
+
+  const setOpen = (open: boolean, focus: boolean) => {
+    if (open === ("open" in morph.dataset)) return;
+    if (open) morph.dataset.open = "";
+    else delete morph.dataset.open;
+    // Closing plays an animation of its own, which must not run when the page first loads.
+    morph.classList.toggle("closing", !open);
+    trigger.setAttribute("aria-expanded", String(open));
+    list.inert = !open;
+    trigger.inert = open;
+    if (focus) (open ? (items.find((b) => b.getAttribute("aria-current") === "true") ?? items[0]) : trigger)?.focus();
+  };
+  trigger.addEventListener("click", () => setOpen(true, true));
+  morph.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setOpen(false, true);
+  });
+  morph.addEventListener("focusout", (e) => {
+    if (e.relatedTarget instanceof Node && !morph.contains(e.relatedTarget)) setOpen(false, false);
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target instanceof Node && !morph.contains(e.target)) setOpen(false, false);
+  });
+  for (const item of items) {
+    item.addEventListener("click", () => {
+      for (const b of items) b.setAttribute("aria-current", String(b === item));
+      find(trigger, "use", SVGUseElement).setAttribute("href", find(item, "use", SVGUseElement).getAttribute("href") ?? "");
+      find(trigger, "span", HTMLSpanElement).textContent = item.textContent.trim();
+      setOpen(false, true);
+    });
+  }
+}
+
+/** Makes the sample components work: the picture plays, the menu opens, toggles toggle, the stepper counts. */
 export function wireGallery(host: HTMLElement): void {
+  wireMedia(find(host, ".media", HTMLElement));
+  wireMenu(find(host, ".morph", HTMLElement));
   host.addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
     const button = e.target.closest("button");

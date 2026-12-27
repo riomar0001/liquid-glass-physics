@@ -20,22 +20,24 @@ export function resolveTheme(pref: ThemePref, systemPrefersDark: boolean): Theme
   }
 }
 
+/** The grey behind the controls, from its lit corner to its far one. */
+export type Bench = { near: string; mid: string; far: string; grid: string };
 export type PlotColors = { paper: string; ink: string; soft: string; rule: string; cobalt: string; teal: string; magenta: string };
 export type BackdropColors = { bench: string; grid: string; gridStrong: string; text: string; blobAlpha: number };
 /** Colours drawn on canvas or in the shader, which CSS custom properties cannot reach. */
-export type Scene = { plot: PlotColors; backdrop: BackdropColors; /** Behind the glass controls and components: quiet enough to read text on. */ partsBackdrop: BackdropColors; sky: readonly [number, number, number] };
+export type Scene = { plot: PlotColors; backdrop: BackdropColors; bench: Bench; sky: readonly [number, number, number] };
 
 export const SCENES: Record<Theme, Scene> = {
   light: {
     plot: { paper: "#ffffff", ink: "#14212b", soft: "#4a5a66", rule: "#dbe2e8", cobalt: "#2d5bd7", teal: "#16806d", magenta: "#b0336b" },
     backdrop: { bench: "#e9eef2", grid: "rgba(20, 33, 43, 0.16)", gridStrong: "rgba(20, 33, 43, 0.32)", text: "rgba(20, 33, 43, 0.78)", blobAlpha: 0.85 },
-    partsBackdrop: { bench: "#e9eef2", grid: "rgba(20, 33, 43, 0.09)", gridStrong: "rgba(20, 33, 43, 0.18)", text: "rgba(20, 33, 43, 0.78)", blobAlpha: 0.4 },
+    bench: { near: "#eceef3", mid: "#d3d6de", far: "#bfc3cd", grid: "rgba(20, 24, 40, 0.1)" },
     sky: [0.93, 0.95, 0.97],
   },
   dark: {
     plot: { paper: "#151c21", ink: "#e6edf2", soft: "#a3b3bf", rule: "#2c3a44", cobalt: "#8aa8ff", teal: "#4fd1b5", magenta: "#f07ab0" },
     backdrop: { bench: "#121a1f", grid: "rgba(230, 237, 242, 0.10)", gridStrong: "rgba(230, 237, 242, 0.22)", text: "rgba(230, 237, 242, 0.82)", blobAlpha: 0.7 },
-    partsBackdrop: { bench: "#121a1f", grid: "rgba(230, 237, 242, 0.06)", gridStrong: "rgba(230, 237, 242, 0.13)", text: "rgba(230, 237, 242, 0.82)", blobAlpha: 0.32 },
+    bench: { near: "#33373f", mid: "#1d2026", far: "#101216", grid: "rgba(235, 240, 255, 0.07)" },
     // A dim room above the screen, so the flat top reflects dark instead of a bright sky.
     sky: [0.11, 0.13, 0.16],
   },

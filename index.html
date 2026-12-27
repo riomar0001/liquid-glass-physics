@@ -74,7 +74,7 @@
       <div class="workbench">
         <section class="stage" id="stage" aria-label="Live glass demo">
           <canvas id="glass"></canvas>
-          <div class="panel" id="panel" tabindex="0" role="group" aria-label="Glass. Drag it, or move it with the arrow keys."></div>
+          <div class="panel" id="panel" data-glass tabindex="0" role="group" aria-label="Glass. Drag it, or move it with the arrow keys."></div>
           <p class="readout"><span class="readout-n" id="readout-n">n = 1.50</span><span class="readout-r" id="readout-r">R₀ = 4.0%</span></p>
           <p class="stage-hint">Drag the glass, or focus it and use the arrow keys.</p>
           <p class="stage-message" id="stage-message" hidden>
@@ -146,6 +146,11 @@
               <output for="light" id="light-out">135°</output>
               <input type="range" id="light" min="0" max="359" step="1" value="135" />
             </div>
+            <div class="slider">
+              <label for="light-density">Density <span class="hint">how bright the highlights and the touch glow are</span></label>
+              <output for="light-density" id="light-density-out">100%</output>
+              <input type="range" id="light-density" min="0" max="250" step="5" value="100" />
+            </div>
             <div class="tilt" id="tilt-group" hidden>
               <button type="button" id="tilt" data-glass aria-pressed="false">Move the light by tilting the phone</button>
               <p class="tilt-status" id="tilt-status" role="status"></p>
@@ -177,28 +182,37 @@
           <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" /><path d="M12 4v1.5M12 18.5V20M4 12h1.5M18.5 12H20M6.3 6.3l1.1 1.1M16.6 16.6l1.1 1.1M6.3 17.7l1.1-1.1M16.6 7.4l1.1-1.1" /></symbol>
           <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5Z" fill="currentColor" /></symbol>
           <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.5" /></symbol>
+          <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" /></symbol>
+          <symbol id="i-triangle" viewBox="0 0 24 24"><path d="m12 4.5 8 14.5H4Z" /></symbol>
+          <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" /></symbol>
+          <symbol id="i-hexagon" viewBox="0 0 24 24"><path d="m12 3.5 7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5Z" /></symbol>
+          <symbol id="i-previous" viewBox="0 0 24 24"><path d="M18.5 6v12L9 12ZM6 6v12" fill="currentColor" /></symbol>
+          <symbol id="i-next" viewBox="0 0 24 24"><path d="M5.5 6v12l9.5-6ZM18 6v12" fill="currentColor" /></symbol>
           <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" /></symbol>
           <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" /></symbol>
           </svg>
           <header class="gallery-head">
             <h2 id="gallery-title">Components</h2>
-            <p>The same shader draws every part here. Law, material, glass, light, blur and size settings change them all; Shape changes only the large panel.</p>
+            <p>The same shader draws every part here, and every setting but Shape changes them. Press, drag and hold them: glass lifts, stretches and lights up under your finger.</p>
           </header>
           <div class="gallery-col">
             <div class="part">
-              <h3>Player</h3>
-              <div class="card player" data-glass>
-                <span class="artwork" aria-hidden="true"></span>
-                <div class="player-title"><strong>Angle of Incidence</strong><span class="hint">Snell &amp; Fresnel</span></div>
-                <button type="button" class="round" aria-pressed="false" aria-label="Play" data-glass><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg></button>
-                <input type="range" class="scrubber" id="position" style="--played: 0.363" min="0" max="215" step="1" value="78" data-format="time" aria-label="Position" aria-valuetext="1:18" />
-                <output for="position">1:18</output><span class="player-length">3:35</span>
+              <h3>Clear glass over a picture</h3>
+              <div class="parts media" id="media" role="group" aria-label="Sample player">
+                <button type="button" class="round" data-skip="-1" aria-label="Back 15 seconds" data-glass><svg class="icon" aria-hidden="true"><use href="#i-previous" /></svg></button>
+                <button type="button" class="round play" aria-label="Play" data-glass><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><svg class="icon" aria-hidden="true"><use href="#i-pause" /></svg></button>
+                <button type="button" class="round" data-skip="1" aria-label="Forward 15 seconds" data-glass><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg></button>
+                <div class="timeline" data-glass>
+                  <output for="position">1:18</output>
+                  <input type="range" class="scrubber" id="position" style="--played: 0.363" min="0" max="215" step="1" value="78" data-format="time" aria-label="Position" aria-valuetext="1:18" />
+                  <span>3:35</span>
+                </div>
               </div>
             </div>
             <div class="part">
               <h3>Tab bar</h3>
               <div class="segments tabs" role="radiogroup" aria-label="Sample tabs" data-glass>
-                <span class="indicator" data-glass></span>
+                <span class="indicator"></span>
                 <label><input type="radio" name="tab" checked /><svg class="icon" aria-hidden="true"><use href="#i-home" /></svg><span>Home</span></label>
                 <label><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span>Search</span></label>
                 <label><input type="radio" name="tab" /><svg class="icon" aria-hidden="true"><use href="#i-library" /></svg><span>Library</span></label>
@@ -206,14 +220,17 @@
               </div>
             </div>
             <div class="part">
-              <h3>Search field</h3>
-              <label class="field" data-glass><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><input type="search" placeholder="Search" aria-label="Sample search" /></label>
-            </div>
-            <div class="part">
-              <h3>Notification</h3>
-              <div class="card notice" data-glass>
-                <span class="app-icon" data-glass><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg></span>
-                <div><strong>Light Lab</strong><span class="hint">Your prism arrived. Point it at the sun.</span></div>
+              <h3>Button that opens into a menu</h3>
+              <div class="screen" data-track>
+                <div class="morph" data-glass>
+                  <button type="button" class="morph-trigger" aria-expanded="false" aria-controls="shape-menu"><svg class="icon" aria-hidden="true"><use href="#i-circle" /></svg><span>One</span></button>
+                  <div class="morph-menu" id="shape-menu" role="group" aria-label="Sample menu" inert>
+                    <button type="button" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-circle" /></svg>One</button>
+                    <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-triangle" /></svg>Two</button>
+                    <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-square" /></svg>Three</button>
+                    <button type="button" aria-current="false"><svg class="icon" aria-hidden="true"><use href="#i-hexagon" /></svg>Four</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -230,18 +247,23 @@
             <div class="part">
               <h3>Segmented control</h3>
               <div class="segments" role="radiogroup" aria-label="Sample range" data-glass>
-                <span class="indicator" data-glass></span>
+                <span class="indicator"></span>
                 <label><input type="radio" name="range" checked /><span>Day</span></label>
                 <label><input type="radio" name="range" /><span>Week</span></label>
                 <label><input type="radio" name="range" /><span>Month</span></label>
               </div>
             </div>
             <div class="part">
-              <h3>Slider</h3>
+              <h3>Sliders</h3>
               <div class="slider level">
                 <label for="brightness"><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg>Brightness</label>
                 <output for="brightness">70%</output>
                 <input type="range" id="brightness" min="0" max="100" step="1" value="70" data-format="percent" />
+              </div>
+              <div class="slider level">
+                <label for="hue">Hue</label>
+                <output for="hue">210°</output>
+                <input type="range" id="hue" min="0" max="360" step="1" value="210" data-hue data-format="degrees" />
               </div>
             </div>
             <div class="part">
@@ -257,6 +279,17 @@
                     <button type="button" class="round" data-step="1" aria-label="More" data-glass><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></button>
                   </div>
                 </div>
+              </div>
+            </div>
+            <div class="part">
+              <h3>Search field</h3>
+              <label class="field" data-glass><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><input type="search" placeholder="Search" aria-label="Sample search" /></label>
+            </div>
+            <div class="part">
+              <h3>Notification</h3>
+              <div class="card notice" data-glass>
+                <span class="app-icon"><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg></span>
+                <div><strong>Light Lab</strong><span class="hint">Your prism arrived. Point it at the sun.</span></div>
               </div>
             </div>
           </div>
@@ -437,7 +470,7 @@
             for the room above, and the steep rim, which faces sideways, reflects the backdrop just beyond its edge.
           </li>
           <li>
-            The light: a bright band on the horizon at the light angle, 1.6× white. The edge facing it reflects it fully;
+            The light: a thin bright band on the horizon at the light angle, 1.6× white at a Density of 100%. The edge facing it reflects it fully;
             the far edge reflects half, standing in for light that crossed the glass.
           </li>
           <li>
@@ -448,6 +481,11 @@
           <li>
             The controls and components. Short parts use a thinner glass and a narrower bezel in proportion to their
             height, half the blur, and a stronger tint so their labels stay readable.
+          </li>
+          <li>
+            The motion, timed from Apple's film and from iOS: thumbs that lift into clear lenses, stretch and spring, the
+            light under a touch, and the menu that blooms from its button. Inside a lifted tab or switch lens, what is
+            behind is drawn smaller, as iOS does; Snell's law alone would not shrink it.
           </li>
           <li>The thin rim line shown when the Fresnel equations are off.</li>
         </ul>

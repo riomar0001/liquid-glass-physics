@@ -116,13 +116,22 @@ page lists them too:
 - The blur: a two-pass Gaussian blur of the backdrop, plus a 6% white tint.
 - The reflected scene: the flat top reflects a plain light grey, and the rim reflects the backdrop just beyond
   its edge.
-- The light: a band on the horizon at 1.6× white; the far edge reflects half of it.
+- The light: a thin band on the horizon at 1.6× white, multiplied by the Density control; the far edge reflects half
+  of it. Density also sets the glow under a touch.
 - The amount of dispersion: the default, 0.05, is about six times that of crown glass (about 0.008), so the
   fringes are easy to see. It uses three colours rather than a full spectrum, and keeps red's index at 1 or more.
 - The controls and sample components: short parts scale thickness and bezel down with their height, use half the
   blur, and carry a stronger tint so labels stay readable. [`src/surface.ts`](src/surface.ts) draws them with the
-  same shader, on one canvas behind the real HTML controls. Glass on top of glass bends the backdrop, not the piece
-  below it.
+  same shader, on one canvas behind the real HTML controls. Coloured
+  glass takes its tone from what is behind it.
+- The motion, timed frame by frame from Apple's [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/)
+  and from iOS screen recordings. Thumbs lift into clear lenses, stretch while they move and spring home; a touch lights
+  the glass from inside; a button blooms into its menu. [`src/style.css`](src/style.css) animates registered custom
+  properties, and the shader reads them every frame. Reduced motion turns the springs, stretching and morphing off.
+- The tab and segmented controls: [`src/lens.ts`](src/lens.ts) draws the selection as a second piece of glass above
+  the bar and paints the selected labels into it, because a shader cannot bend HTML.
+- The view through a lifted tab or switch lens is drawn smaller (0.86× and 0.76×), so the edges behind it show inside.
+  Snell's law bends the rim on top of that, but does not cause the shrinking.
 - The thin rim line drawn when the Fresnel equations are switched off, for comparison.
 
 ## Conclusion

@@ -1,13 +1,16 @@
-import { drawBackground } from "./background";
+import { drawBackground, drawBench } from "./background";
 import { runChecks } from "./checks";
 import { CLEAR_TINT, createGlass, type GlassMaterial, type GlassPanel } from "./glass";
 import { DEFAULT_LIGHT_ANGLE, lightFromAngle, lightFromTilt, tiltStartMode } from "./light";
 import { wireGallery } from "./gallery";
+import { trackGlow } from "./glow";
 import { typesetMath } from "./math";
 import { fresnel } from "./physics";
 import { fitShape, isShapeName, scaleShape, SHAPES, type ShapeName } from "./shape";
+import { drawPoppies } from "./poppy";
 import { drawFresnelPlot, drawShiftPlot } from "./plots";
 import { createSurface, type GlassSurface } from "./surface";
+import { wireSwitches } from "./switch";
 import { parseThemePref, resolveTheme, SCENES, THEME_STORAGE_KEY, type Theme, type ThemePref } from "./theme";
 
 const KEY_STEP = 8;
@@ -33,6 +36,7 @@ const panelEl = byId("panel", HTMLDivElement);
 const message = byId("stage-message", HTMLParagraphElement);
 const form = byId("controls", HTMLFormElement);
 const gallery = byId("gallery", HTMLElement);
+const media = byId("media", HTMLElement);
 const sizeInput = byId("size", HTMLInputElement);
 const sizeOut = byId("size-out", HTMLOutputElement);
 const inputs = {
@@ -44,6 +48,7 @@ const inputs = {
   bezel: byId("bezel", HTMLInputElement),
   blur: byId("blur", HTMLInputElement),
   light: byId("light", HTMLInputElement),
+  lightDensity: byId("light-density", HTMLInputElement),
 };
 const outputs = {
   n: byId("n-out", HTMLOutputElement),
@@ -52,6 +57,7 @@ const outputs = {
   bezel: byId("bezel-out", HTMLOutputElement),
   blur: byId("blur-out", HTMLOutputElement),
   light: byId("light-out", HTMLOutputElement),
+  lightDensity: byId("light-density-out", HTMLOutputElement),
 };
 const tiltGroup = byId("tilt-group", HTMLDivElement);
 const tiltButton = byId("tilt", HTMLButtonElement);
@@ -65,7 +71,7 @@ const shapeRadios = [...document.querySelectorAll<HTMLInputElement>('input[name=
 let shapeName: ShapeName = "rectangle";
 
 const state: GlassMaterial & { panel: GlassPanel } = {
-  panel: { x: 0, y: 0, ...SHAPES.rectangle, scale: 1, tint: CLEAR_TINT },
+  panel: { x: 0, y: 0, ...SHAPES.rectangle, scale: 1, tint: CLEAR_TINT, clarity: 0, presence: 1, zoom: 1 },
   n: 1.5,
   dispersion: 0.05,
   thickness: 56,
@@ -74,6 +80,7 @@ const state: GlassMaterial & { panel: GlassPanel } = {
   snell: true,
   fresnel: true,
   light: lightFromAngle(DEFAULT_LIGHT_ANGLE),
+  lightDensity: 1,
   sky: SCENES.light.sky,
 };
 
@@ -138,6 +145,7 @@ const background = document.createElement("canvas");
 let renderer: ReturnType<typeof createGlass> = null;
 let surfaces: GlassSurface[] = [];
 let frame = 0;
+const stageGlow = trackGlow(stage, scheduleRender);
 
 function scheduleRender(): void {
   placePanelEl();
@@ -145,7 +153,8 @@ function scheduleRender(): void {
   if (!renderer || frame) return;
   frame = requestAnimationFrame(() => {
     frame = 0;
-    renderer?.render(state, [state.panel]);
+    renderer?.render(state, [state.panel], stageGlow());
+    if (stage.getAnimations().length > 0) scheduleRender();
   });
 }
 
@@ -167,8 +176,10 @@ function updateFromInputs(): void {
   state.thickness = readNumber(inputs.thickness);
   state.bezel = readNumber(inputs.bezel);
   state.blur = readNumber(inputs.blur);
+  state.lightDensity = readNumber(inputs.lightDensity) / 100;
   if (!tiltActive) state.light = lightFromAngle(readNumber(inputs.light));
   outputs.light.value = tiltActive ? "Phone tilt" : `${readNumber(inputs.light)}°`;
+  outputs.lightDensity.value = `${readNumber(inputs.lightDensity)}%`;
   outputs.n.value = state.n.toFixed(2);
   outputs.dispersion.value = state.dispersion.toFixed(3);
   outputs.thickness.value = `${state.thickness} px`;
@@ -347,10 +358,15 @@ async function start(): Promise<void> {
     message.hidden = false;
     panelEl.hidden = true;
   }
-  surfaces = [form, gallery]
-    .map((host) => createSurface(host, () => ({ material: state, theme })))
-    .filter((s) => s !== null);
   wireGallery(gallery);
+  wireSwitches(form);
+  wireSwitches(gallery);
+  const bench = () => ({ material: state, key: theme, paint: (c: HTMLCanvasElement, dpr: number) => drawBench(c, dpr, SCENES[theme].bench) });
+  const poppies = () => {
+    const seconds = Number(media.dataset.seconds);
+    return { material: state, key: String(seconds), paint: (c: HTMLCanvasElement) => drawPoppies(c, seconds) };
+  };
+  surfaces = [createSurface(form, bench), createSurface(gallery, bench), createSurface(media, poppies)].filter((s) => s !== null);
   state.panel.x = (stage.clientWidth - state.panel.w) / 2;
   state.panel.y = (stage.clientHeight - state.panel.h) / 2;
   clampPanel();
