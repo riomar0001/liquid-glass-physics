@@ -89,11 +89,12 @@ function renderChecks(): void {
   body.replaceChildren(
     ...runChecks().map((c) => {
       const row = document.createElement("tr");
-      const cells: [string, string][] = [[c.name, ""], [c.formula, "formula"], [c.expected, "num"], [c.actual, "num"]];
-      for (const [text, cls] of cells) {
+      const cells = [[c.name, "", ""], [c.formula, "formula", "Formula"], [c.expected, "num", "Expected"], [c.actual, "num", "Result"]] as const;
+      for (const [text, cls, label] of cells) {
         const td = document.createElement("td");
         td.textContent = text;
         if (cls) td.className = cls;
+        if (label) td.dataset.label = label;
         row.append(td);
       }
       const status = document.createElement("td");

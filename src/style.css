@@ -18,6 +18,8 @@
   --pass: #1e7a4c;
   --fail: #b3261e;
   --surface: #ffffff;
+  --raised: #ffffff;
+  --rule-soft: rgb(20 33 43 / 0.07);
   --chip: rgb(243 246 248 / 0.88);
   --shadow: rgb(20 33 43 / 0.12);
   --on-cobalt: #ffffff;
@@ -54,6 +56,8 @@
   --pass: #5cc98e;
   --fail: #ff8a80;
   --surface: #151c21;
+  --raised: #35404a;
+  --rule-soft: rgb(230 237 242 / 0.09);
   --chip: rgb(15 21 25 / 0.82);
   --shadow: rgb(0 0 0 / 0.45);
   --on-cobalt: #0f1519;
@@ -85,42 +89,32 @@ body {
 main {
   max-width: 88rem;
   margin: 0 auto;
-  padding: 2.5rem var(--gutter) 5rem;
+  padding: 1rem var(--gutter) 5rem;
 }
 
 h1, h2 { font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
-h1 { font-size: clamp(1.75rem, 1.1rem + 2vw, 2.5rem); letter-spacing: -0.03em; max-width: 34ch; text-wrap: balance; }
+h1 { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.125rem); letter-spacing: -0.03em; max-width: 36ch; text-wrap: balance; }
 h2 { font-size: 1.5rem; margin-bottom: 0.75rem; }
 p { margin: 0 0 1rem; max-width: 68ch; }
 a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
 
-.intro { margin-bottom: 1.75rem; }
-.intro p { margin-top: 0.75rem; color: var(--ink-soft); }
-.intro .byline { margin-top: 0.6rem; color: var(--ink); font-size: 1rem; }
-.intro .source { margin-top: 0.15rem; font-size: 0.9375rem; }
+/* The title and what to do share one band, so the glass starts high on the first screen. */
+.intro { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.25rem 3rem; align-items: end; margin-bottom: 1.5rem; }
+.intro > p { margin: 0; color: var(--ink-soft); font-size: 0.9375rem; text-wrap: pretty; }
+.topbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem 1.5rem; font-size: 0.875rem; }
+.byline { margin: 0 auto 0 0; font-weight: 500; }
+.source { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
-.theme-switch { display: inline-flex; gap: 0; margin: 0.75rem 0 0; padding: 0; border: 0; font-size: 0.875rem; }
+.theme-switch { display: inline-flex; margin: 0; padding: 3px; border: 0; border-radius: 999px; background: var(--rule-soft); }
 .theme-switch legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.theme-switch label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 2.5rem;
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-}
-.theme-switch label + label { margin-left: -1px; }
-.theme-switch label:first-of-type { border-radius: 999px 0 0 999px; }
-.theme-switch label:last-of-type { border-radius: 0 999px 999px 0; }
+.theme-switch label { position: relative; display: grid; place-items: center; min-height: 2.25rem; padding: 0 0.9rem; border-radius: 999px; font-weight: 500; color: var(--ink-soft); cursor: pointer; transition: background-color 200ms ease-out, color 200ms ease-out; }
+.theme-switch label::after { content: ""; position: absolute; inset: -5px 0; }
 .theme-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-.theme-switch label:hover { border-color: var(--ink-soft); z-index: 1; }
-.theme-switch label:has(input:checked) { border-color: var(--cobalt); background: var(--cobalt-tint); color: var(--cobalt); z-index: 2; }
-.theme-switch label:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 2px; z-index: 3; }
+.theme-switch label:hover { color: var(--ink); }
+.theme-switch label:has(input:checked) { background: var(--raised); color: var(--ink); box-shadow: 0 1px 3px var(--shadow); }
+.theme-switch label:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
 /* Workbench: the glass stays in view while every control changes it. */
 .workbench {
@@ -132,7 +126,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 .stage {
   position: relative;
-  height: min(calc(100svh - 2rem), 46rem);
+  height: min(calc(100svh - 2rem), 48rem);
   min-height: 24rem;
   border-radius: 20px;
   overflow: hidden;
@@ -257,29 +251,33 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .controls {
   position: sticky;
   top: 1rem;
-  max-height: min(calc(100svh - 2rem), 46rem);
+  max-height: min(calc(100svh - 2rem), 48rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 20px;
   scrollbar-width: thin;
   scrollbar-color: var(--rule) transparent;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
-.control-list { padding: 1.25rem; border-radius: inherit; }
+/* Every setting fits without scrolling inside the panel on a laptop, so none is hidden from view. */
+.control-list { padding: 1rem 1.25rem 0.25rem; border-radius: inherit; }
+.controls-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.controls-head h2 { margin: 0; font-size: 1.0625rem; }
 .group {
   border: 0;
   margin: 0;
-  padding: 0 0 2rem;
+  padding: 0 0 0.85rem;
   display: grid;
-  gap: 0.9rem;
+  gap: 0.25rem;
 }
 .group legend {
   float: left;
   width: 100%;
   padding: 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
 }
 .group legend + * { clear: both; }
 
@@ -297,38 +295,45 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 .slider { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: center; }
 .slider label { font-weight: 500; line-height: 1.35; }
+.group .slider { grid-template-columns: 5.25rem minmax(0, 1fr) 3.25rem; min-height: 2rem; gap: 0.75rem; }
+.group .slider input { grid-column: 2; grid-row: 1; }
+.group .slider output { grid-column: 3; text-align: right; color: var(--ink); }
 .slider output { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .slider input { grid-column: 1 / -1; }
 
-.presets { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.presets { display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; gap: 0.5rem; margin-top: 0.35rem; }
 .presets button,
 .tilt button,
 .reset {
-  font-size: 0.875rem;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
   border-radius: 999px;
 }
 :is(.presets, .tilt) button[aria-pressed="true"],
 .tile:has(input:checked) { --tint: var(--cobalt); --tint-amount: 0.22; box-shadow: 0 0 0 2px var(--cobalt); }
 :root:not([data-theme="dark"]) .parts:not(.glassy) :is([aria-pressed="true"]:not(.pill), .tile:has(input:checked)) { background: var(--cobalt-tint); }
 
-.shape-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.shape-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
 .tile {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 3.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.35rem;
+  min-height: 3.75rem;
+  padding: 0.4rem 0.25rem;
+  border-radius: 14px;
+  font-size: 0.75rem;
+  font-weight: 500;
   cursor: pointer;
   line-height: 1.25;
 }
 .tile input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .tile:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 4px; }
 
-.glyph { flex: none; width: 1.75rem; display: grid; place-items: center; color: var(--ink-soft); }
+.glyph { height: 1.1rem; display: grid; place-items: center; color: var(--ink-soft); }
 .glyph::before { content: ""; display: block; border: 2px solid currentColor; }
 .tile:has(input:checked) .glyph { color: var(--ink); }
 .glyph-rectangle::before { width: 1.6rem; height: 1rem; border-radius: 0.3rem; }
@@ -409,6 +414,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 /* A button that is its own menu: the glass draws in to a bright bead, then blooms, and the labels come into focus. */
 .screen { position: relative; height: 15em; border-radius: 1.75em; --track: rgb(255 255 255 / 0.4); }
 :root[data-theme="dark"] .screen { --track: rgb(255 255 255 / 0.06); }
+.screen-shape { position: absolute; right: 12%; top: 50%; width: 7em; height: 7em; translate: 0 -50%; stroke-width: 0.6; color: var(--ink-soft); }
 .morph { position: absolute; left: 1em; bottom: 1em; width: 6.5em; height: 2.75em; border-radius: 1.375em; overflow: hidden; }
 .parts .morph[data-open] { width: 11em; height: 12.5em; border-radius: 1.75em; box-shadow: var(--drop-large); animation: bloom 440ms linear; }
 .morph.closing { animation: gather 340ms linear; }
@@ -524,8 +530,12 @@ label.row { cursor: pointer; }
 }
 
 /* The paper: figures, checks and limits, read after experimenting. */
-.paper { margin-top: 4rem; max-width: 64rem; }
-.paper section + section { margin-top: 3.5rem; }
+/* Headings run down the margin and stay beside the text they name. */
+.paper { margin-top: 5rem; }
+.paper section { display: grid; grid-template-columns: 17rem minmax(0, 1fr); column-gap: 3rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
+.paper section + section { margin-top: 3rem; }
+.paper section > * { grid-column: 2; }
+.paper section > h2 { grid-column: 1; grid-row: 1 / span 30; align-self: start; position: sticky; top: 2rem; font-size: 1.25rem; line-height: 1.25; text-wrap: balance; }
 
 .formulas code { font-size: 0.9em; }
 .formula-steps { list-style: none; margin: 1.75rem 0; padding: 0; display: grid; gap: 2rem; counter-reset: step; }
@@ -553,13 +563,12 @@ label.row { cursor: pointer; }
 .formula-steps h3 { margin: 0.15rem 0 0.75rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
 .katex { font-size: 1.08em; }
 .eq {
-  max-width: none;
+  max-width: 68ch;
   margin: 0.25rem 0 1rem;
   padding: 0.5rem 1rem;
   font-size: 1.05rem;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
+  background: var(--rule-soft);
+  border-radius: 12px;
   overflow-x: auto;
   white-space: nowrap;
 }
@@ -569,7 +578,7 @@ label.row { cursor: pointer; }
 
 .figure-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; }
 figure { margin: 0; }
-figure canvas { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+figure canvas { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
 figcaption { margin-top: 0.6rem; font-size: 0.95rem; color: var(--ink-soft); max-width: 60ch; }
 
 .table-wrap { overflow-x: auto; }
@@ -590,13 +599,27 @@ td.num { font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: now
 .credits p { color: var(--ink-soft); }
 
 @media (max-width: 1024px) {
-  .workbench { grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; }
+  .workbench { grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.5rem; }
+  .paper section { grid-template-columns: minmax(0, 1fr); }
+  .paper section > *, .paper section > h2 { grid-column: 1; grid-row: auto; position: static; }
 }
 
 /* Phones and narrow tablets: the glass sticks to the top and the controls scroll beneath it. */
 @media (max-width: 760px) {
   :root { --gutter: 1rem; }
-  main { padding-top: 1.75rem; }
+  main { padding-top: 0.75rem; }
+  .intro { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+  .topbar { flex-wrap: wrap; }
+  .theme-switch { width: 100%; }
+  .theme-switch label { flex: 1; }
+  /* Fingers need more room than a mouse. */
+  .group .slider, .presets button, .reset, .tilt button { min-height: 2.75rem; }
+  /* A row becomes a block: squeezed columns broke every word onto its own line. */
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { display: grid; gap: 0.25rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+  td, td.formula, td.num { padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  td:first-child { font-weight: 600; }
+  td[data-label]::before { content: attr(data-label) " "; color: var(--ink-soft); }
   .workbench { grid-template-columns: 1fr; gap: 1.25rem; }
   .workbench > .controls { position: static; grid-area: auto; max-height: none; }
   .gallery { z-index: 3; padding: 1.5rem 1.25rem; box-shadow: 0 0 0 var(--gutter) var(--paper); }

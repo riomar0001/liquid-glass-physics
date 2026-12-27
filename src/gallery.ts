@@ -78,6 +78,8 @@ function wireMedia(media: HTMLElement): void {
 function wireMenu(morph: HTMLElement): void {
   const trigger = find(morph, ".morph-trigger", HTMLButtonElement);
   const list = find(morph, ".morph-menu", HTMLElement);
+  const screen = morph.parentElement;
+  if (!screen) throw new Error("gallery: .morph has no parent");
   const items = [...list.querySelectorAll("button")];
 
   const setOpen = (open: boolean, focus: boolean) => {
@@ -104,7 +106,8 @@ function wireMenu(morph: HTMLElement): void {
   for (const item of items) {
     item.addEventListener("click", () => {
       for (const b of items) b.setAttribute("aria-current", String(b === item));
-      find(trigger, "use", SVGUseElement).setAttribute("href", find(item, "use", SVGUseElement).getAttribute("href") ?? "");
+      const icon = find(item, "use", SVGUseElement).getAttribute("href") ?? "";
+      for (const use of [find(trigger, "use", SVGUseElement), find(screen, ".screen-shape use", SVGUseElement)]) use.setAttribute("href", icon);
       find(trigger, "span", HTMLSpanElement).textContent = item.textContent.trim();
       setOpen(false, true);
     });
