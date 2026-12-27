@@ -11,11 +11,14 @@ const SPRING_STEP_MS = 4;
 const MAX_FRAME_MS = 32;
 /** Speed, in tabs per second, to stretch of the lens. */
 const STRETCH_PER_SPEED = 0.03;
-const MAX_STRETCH = 0.26;
+const MAX_STRETCH = 0.28;
 const MAX_SQUASH = 0.06;
 /** Once let go, the lens starts to flatten this close to its tab, in tabs, and slides the rest of the way flattening. */
 const FLATTEN_WITHIN = 0.5;
-const ICON_GROWTH = 0.08;
+/** How much larger a label is drawn under the lifted lens. */
+const LABEL_GROWTH = 0.14;
+/** A quick tap still shows the lens this long, as on iOS, so the eye can follow it across. */
+const MIN_LIFT_MS = 290;
 /** Thin enough that the rim bends the labels it crosses but never shows a second copy of the one in the middle. */
 const LENS_SCALE = 0.3;
 /** Size of the bar and page seen through a lifted lens: smaller, so the bar's edges show inside it, as on iOS. */
@@ -44,6 +47,11 @@ function shapePath(shape: Element): Path2D {
     case "circle": {
       const path = new Path2D();
       path.arc(number("cx"), number("cy"), number("r"), 0, 2 * Math.PI);
+      return path;
+    }
+    case "rect": {
+      const path = new Path2D();
+      path.roundRect(number("x"), number("y"), number("width"), number("height"), number("rx"));
       return path;
     }
     default:
@@ -86,10 +94,19 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
   bar.classList.add("has-lens");
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const chosen = () => Math.max(0, radios.findIndex((r) => r?.checked));
+  /** The checked tab, or where the lens already is while none is checked. */
+  const chosen = () => {
+    const i = radios.findIndex((r) => r?.checked);
+    return i < 0 ? target : i;
+  };
+  let target = 0;
   let motion: Motion = { x: chosen(), v: 0 };
-  let target = motion.x;
   let shape: Motion = { x: 0, v: 0 };
+  let liftedAt = 0;
+  const lift = () => {
+    if (!bar.classList.contains("lifted")) liftedAt = performance.now();
+    bar.classList.add("lifted");
+  };
   const last = labels.length - 1;
   let pointer: number | null = null;
 
@@ -109,7 +126,8 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
     if (e.button !== 0) return;
     pointer = e.pointerId;
     bar.setPointerCapture(e.pointerId);
-    bar.classList.add("lifted", "by-pointer");
+    lift();
+    bar.classList.add("by-pointer");
     follow(e);
   });
   bar.addEventListener("pointermove", (e) => {
@@ -128,17 +146,23 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
   });
   bar.addEventListener("keydown", () => bar.classList.remove("by-pointer"));
   bar.addEventListener("change", () => {
-    if (!reducedMotion.matches) bar.classList.add("lifted");
+    if (!reducedMotion.matches) lift();
     settle();
   });
 
-  const paintLabel = (label: HTMLElement, origin: DOMRect, dpr: number, lift: number, color: string) => {
+  const paintLabel = (label: HTMLElement, origin: DOMRect, dpr: number, lifted: number, color: string) => {
+    const whole = label.getBoundingClientRect();
+    const grown = 1 + LABEL_GROWTH * lifted;
+    ctx.save();
+    ctx.translate((whole.left + whole.width / 2 - origin.left) * dpr, (whole.top + whole.height / 2 - origin.top) * dpr);
+    ctx.scale(grown, grown);
+    ctx.translate(-(whole.left + whole.width / 2 - origin.left) * dpr, -(whole.top + whole.height / 2 - origin.top) * dpr);
     ctx.strokeStyle = ctx.fillStyle = color;
     const svg = label.querySelector("svg");
     const symbol = document.querySelector(svg?.querySelector("use")?.getAttribute("href") ?? ":not(*)");
     if (svg && symbol) {
       const box = svg.getBoundingClientRect();
-      const scale = (box.width / 24) * dpr * (1 + ICON_GROWTH * lift);
+      const scale = (box.width / 24) * dpr;
       ctx.save();
       ctx.translate((box.left + box.width / 2 - origin.left) * dpr, (box.top + box.height / 2 - origin.top) * dpr);
       ctx.scale(scale, scale);
@@ -153,7 +177,7 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
       ctx.restore();
     }
     const text = label.querySelector("span");
-    if (!text) return;
+    if (!text) throw new Error("lens: a .segments label needs its text in a span");
     const box = text.getBoundingClientRect();
     const style = getComputedStyle(text);
     const size = parseFloat(style.fontSize) * (box.width / Math.max(1, text.offsetWidth)) * dpr;
@@ -161,10 +185,13 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
     ctx.textAlign = "center";
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = ctx.measureText("x");
     ctx.fillText(text.textContent ?? "", (box.left + box.width / 2 - origin.left) * dpr, (box.top + box.height / 2 - origin.top) * dpr + (up - down) / 2);
+    ctx.restore();
   };
 
   return {
     draw(below, dpr, material, elapsedMs) {
+      // Script and form resets check radios without an event.
+      if (pointer === null) target = chosen();
       const spring = pointer === null ? SETTLE : FOLLOW;
       motion = reducedMotion.matches ? { x: pointer === null ? target : Math.round(target), v: 0 } : springStep(motion, target, spring, elapsedMs);
       const pull = reducedMotion.matches ? 0 : Math.min(MAX_STRETCH, Math.abs(motion.v) * STRETCH_PER_SPEED);
@@ -173,8 +200,8 @@ export function createLens(bar: HTMLElement, refresh: () => void): Lens | null {
       if (!travelling) motion = { x: target, v: 0 };
       const wobbling = Math.abs(shape.x - pull) > 0.003 || Math.abs(shape.v) > 0.03;
       if (!travelling && !wobbling) shape = { x: 0, v: 0 };
-      const moving = travelling || wobbling;
-      if (pointer === null && Math.abs(motion.x - target) <= FLATTEN_WITHIN) bar.classList.remove("lifted");
+      const moving = travelling || wobbling || bar.classList.contains("lifted");
+      if (pointer === null && Math.abs(motion.x - target) <= FLATTEN_WITHIN && performance.now() - liftedAt >= MIN_LIFT_MS) bar.classList.remove("lifted");
       indicator.style.setProperty("--x", motion.x.toFixed(4));
       indicator.style.setProperty("--stretch", Math.min(MAX_STRETCH, Math.max(-MAX_SQUASH, shape.x)).toFixed(4));
 

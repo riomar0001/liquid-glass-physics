@@ -1,4 +1,15 @@
 const SKIP_SECONDS = 15;
+/** A press this long opens the menu under the finger, which can then slide to an item and let go. */
+const HOLD_MS = 160;
+/** The furthest an open menu gives when dragged, in px, and the drag at which it has given half of that. */
+const MAX_PULL_PX = 16;
+const HALF_PULL_AT_PX = 90;
+
+/** How far a menu follows a drag: less and less, so it feels held by its corner. */
+export function menuPull(dragged: number): number {
+  if (!Number.isFinite(dragged)) throw new RangeError(`menuPull: distance must be finite, got ${dragged}`);
+  return (MAX_PULL_PX * dragged) / (Math.abs(dragged) + HALF_PULL_AT_PX);
+}
 
 function formatValue(input: HTMLInputElement): string {
   const v = Number(input.value);
@@ -93,7 +104,42 @@ function wireMenu(morph: HTMLElement): void {
     trigger.inert = open;
     if (focus) (open ? (items.find((b) => b.getAttribute("aria-current") === "true") ?? items[0]) : trigger)?.focus();
   };
+  // The morph captures the pointer, so clicks reach these buttons only from a keyboard or assistive technology.
   trigger.addEventListener("click", () => setOpen(true, true));
+  let press: { id: number; x: number; y: number; hold: number } | null = null;
+  const itemAt = (e: PointerEvent) => items.find((b) => b.contains(document.elementFromPoint(e.clientX, e.clientY)));
+  const mark = (item: HTMLButtonElement | undefined) => items.forEach((b) => b.classList.toggle("under-finger", b === item));
+  const release = () => {
+    if (press) clearTimeout(press.hold);
+    press = null;
+    mark(undefined);
+    morph.classList.remove("pulled");
+    morph.style.removeProperty("--pull-x");
+    morph.style.removeProperty("--pull-y");
+  };
+  morph.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    release();
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, hold: window.setTimeout(() => setOpen(true, true), HOLD_MS) };
+    morph.setPointerCapture(e.pointerId);
+    if ("open" in morph.dataset) mark(itemAt(e));
+  });
+  morph.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== press?.id || !("open" in morph.dataset)) return;
+    mark(itemAt(e));
+    morph.classList.add("pulled");
+    morph.style.setProperty("--pull-x", menuPull(e.clientX - press.x).toFixed(2));
+    morph.style.setProperty("--pull-y", menuPull(e.clientY - press.y).toFixed(2));
+  });
+  morph.addEventListener("pointerup", (e) => {
+    if (e.pointerId !== press?.id) return;
+    const wasOpen = "open" in morph.dataset;
+    const item = wasOpen ? itemAt(e) : undefined;
+    release();
+    if (item) item.click();
+    else if (!wasOpen) setOpen(true, true);
+  });
+  morph.addEventListener("pointercancel", release);
   morph.addEventListener("keydown", (e) => {
     if (e.key === "Escape") setOpen(false, true);
   });

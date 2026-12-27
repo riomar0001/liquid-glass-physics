@@ -66,7 +66,7 @@ const readoutN = byId("readout-n", HTMLSpanElement);
 const readoutR = byId("readout-r", HTMLSpanElement);
 const shiftPlot = byId("shift-plot", HTMLCanvasElement);
 const fresnelPlot = byId("fresnel-plot", HTMLCanvasElement);
-const presets = [...document.querySelectorAll<HTMLButtonElement>(".presets button")];
+const materialRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="material"]')];
 const shapeRadios = [...document.querySelectorAll<HTMLInputElement>('input[name="shape"]')];
 let shapeName: ShapeName = "rectangle";
 
@@ -188,7 +188,7 @@ function updateFromInputs(): void {
   outputs.blur.value = `${state.blur} px`;
   readoutN.textContent = `n = ${state.n.toFixed(2)}`;
   readoutR.textContent = `R₀ = ${(fresnel(1, 1, state.n).r * 100).toFixed(1)}%`;
-  for (const b of presets) b.setAttribute("aria-pressed", String(Number(b.dataset.n) === state.n));
+  for (const r of materialRadios) r.checked = Number(r.value) === state.n;
   drawPlots();
   scheduleRender();
 }
@@ -373,9 +373,9 @@ async function start(): Promise<void> {
   clampPanel();
 
   for (const input of Object.values(inputs)) input.addEventListener("input", updateFromInputs);
-  for (const b of presets) {
-    b.addEventListener("click", () => {
-      inputs.n.value = b.dataset.n ?? inputs.n.value;
+  for (const radio of materialRadios) {
+    radio.addEventListener("change", () => {
+      inputs.n.value = radio.value;
       updateFromInputs();
     });
   }

@@ -126,7 +126,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 .stage {
   position: relative;
-  height: min(calc(100svh - 2rem), 48rem);
+  height: min(calc(100svh - 2rem), 49rem);
   min-height: 24rem;
   border-radius: 20px;
   overflow: hidden;
@@ -207,11 +207,10 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .parts [data-glass] { background: var(--surface); box-shadow: var(--drop); }
 .parts [data-track] { background: var(--track); }
 .glassy [data-glass], .glassy [data-track] { background: transparent; }
-.glassy :is(button, .tile)[data-glass]:hover { background: rgb(255 255 255 / 0.16); }
-.glassy :is(button, .tile)[data-glass] { transition: transform 560ms var(--spring); }
+.glassy button[data-glass]:hover { background: rgb(255 255 255 / 0.16); }
+.glassy button[data-glass] { transition: transform 560ms var(--spring); }
 .glassy button[data-glass]:active { transform: scale(1.1); transition: transform 160ms var(--ease-out); }
-.glassy .tile[data-glass]:active { transform: scale(1.03); transition: transform 160ms var(--ease-out); }
-:root[data-theme="dark"] .glassy :is(button, .tile)[data-glass]:hover { background: rgb(255 255 255 / 0.08); }
+:root[data-theme="dark"] .glassy button[data-glass]:hover { background: rgb(255 255 255 / 0.08); }
 .parts button[aria-disabled="true"] { cursor: default; }
 .parts button[aria-disabled="true"] .icon { opacity: 0.4; }
 
@@ -251,7 +250,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .controls {
   position: sticky;
   top: 1rem;
-  max-height: min(calc(100svh - 2rem), 48rem);
+  max-height: min(calc(100svh - 2rem), 49rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 20px;
@@ -260,7 +259,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   font-size: 0.875rem;
 }
 /* Every setting fits without scrolling inside the panel on a laptop, so none is hidden from view. */
-.control-list { padding: 1rem 1.25rem 0.25rem; border-radius: inherit; }
+.control-list { overflow-x: clip; padding: 1rem 1.25rem 0.25rem; border-radius: inherit; }
 .controls-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
 .controls-head h2 { margin: 0; font-size: 1.0625rem; }
 .group {
@@ -295,14 +294,15 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 
 .slider { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: center; }
 .slider label { font-weight: 500; line-height: 1.35; }
+.group .segments { font-size: 0.8125rem; margin-block: 0.35rem; }
+.group .segments label { min-height: 2.25rem; font-size: 1em; }
+.group .tabs label { min-height: 3.25rem; font-size: 0.9em; }
 .group .slider { grid-template-columns: 5.25rem minmax(0, 1fr) 3.25rem; min-height: 2rem; gap: 0.75rem; }
 .group .slider input { grid-column: 2; grid-row: 1; }
 .group .slider output { grid-column: 3; text-align: right; color: var(--ink); }
 .slider output { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .slider input { grid-column: 1 / -1; }
 
-.presets { display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; gap: 0.5rem; margin-top: 0.35rem; }
-.presets button,
 .tilt button,
 .reset {
   font-size: 0.8125rem;
@@ -311,35 +311,8 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
 }
-:is(.presets, .tilt) button[aria-pressed="true"],
-.tile:has(input:checked) { --tint: var(--cobalt); --tint-amount: 0.22; box-shadow: 0 0 0 2px var(--cobalt); }
-:root:not([data-theme="dark"]) .parts:not(.glassy) :is([aria-pressed="true"]:not(.pill), .tile:has(input:checked)) { background: var(--cobalt-tint); }
-
-.shape-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
-.tile {
-  position: relative;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.35rem;
-  min-height: 3.75rem;
-  padding: 0.4rem 0.25rem;
-  border-radius: 14px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  cursor: pointer;
-  line-height: 1.25;
-}
-.tile input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-.tile:has(input:focus-visible) { outline: 2px solid var(--cobalt); outline-offset: 4px; }
-
-.glyph { height: 1.1rem; display: grid; place-items: center; color: var(--ink-soft); }
-.glyph::before { content: ""; display: block; border: 2px solid currentColor; }
-.tile:has(input:checked) .glyph { color: var(--ink); }
-.glyph-rectangle::before { width: 1.6rem; height: 1rem; border-radius: 0.3rem; }
-.glyph-capsule::before { width: 1.6rem; height: 0.75rem; border-radius: 999px; }
-.glyph-circle::before { width: 1.1rem; height: 1.1rem; border-radius: 50%; }
-.glyph-square::before { width: 1.1rem; height: 1.1rem; border-radius: 0.3rem; }
+.tilt button[aria-pressed="true"] { --tint: var(--cobalt); --tint-amount: 0.22; box-shadow: 0 0 0 2px var(--cobalt); }
+:root:not([data-theme="dark"]) .parts:not(.glassy) [aria-pressed="true"]:not(.pill) { background: var(--cobalt-tint); }
 
 .tilt { display: grid; gap: 0.35rem; }
 .tilt button { justify-self: start; min-height: 2.75rem; }
@@ -416,29 +389,47 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 :root[data-theme="dark"] .screen { --track: rgb(255 255 255 / 0.06); }
 .screen-shape { position: absolute; right: 12%; top: 50%; width: 7em; height: 7em; translate: 0 -50%; stroke-width: 0.6; color: var(--ink-soft); }
 .morph { position: absolute; left: 1em; bottom: 1em; width: 6.5em; height: 2.75em; border-radius: 1.375em; overflow: hidden; }
-.parts .morph[data-open] { width: 11em; height: 12.5em; border-radius: 1.75em; box-shadow: var(--drop-large); animation: bloom 440ms linear; }
+.parts .morph[data-open] { width: 11em; height: 12.5em; border-radius: 1.75em; box-shadow: var(--drop-large); animation: bloom 400ms linear; }
 .morph.closing { animation: gather 420ms linear; }
-.morph button { display: flex; align-items: center; gap: 0.75em; padding: 0 0.9em; background: none; border-radius: 1em; font-weight: 500; }
+/* Dragged, the open menu gives a little and stretches from the corner it grew out of. */
+.morph {
+  --pull-x: 0;
+  --pull-y: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 0 100%;
+  transform: translate(calc(var(--pull-x) * 1px), calc(var(--pull-y) * 1px)) scale(calc(1 + (var(--pull-x) + var(--pull-y) / 2) * 0.004), calc(1 - (var(--pull-y) + var(--pull-x) / 2) * 0.004));
+  transition: transform 420ms var(--spring);
+}
+.morph.pulled { transition: transform 70ms ease-out; }
+.morph button { display: flex; align-items: center; gap: 0.75em; padding: 0 0.9em; background: none; border-radius: 1.25em; font-weight: 500; }
 .morph button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -3px; }
-.morph-trigger { position: absolute; inset: 0; width: 100%; transition: opacity 180ms 220ms, filter 180ms 220ms; }
-.morph-menu { position: absolute; left: 0; bottom: 0; width: 11em; height: 12.5em; padding: 0.5em; display: grid; opacity: 0; filter: blur(8px); scale: 0.85; transform-origin: 30% 80%; transition: opacity 90ms, filter 90ms, scale 140ms; }
-.morph-menu button:hover, .morph-menu button[aria-current="true"] { background: rgb(20 24 40 / 0.08); }
-:root[data-theme="dark"] .morph-menu button:is(:hover, [aria-current="true"]) { background: rgb(255 255 255 / 0.12); }
-.morph[data-open] .morph-trigger { opacity: 0; filter: blur(6px); transition: opacity 80ms, filter 80ms; }
-.morph[data-open] .morph-menu { opacity: 1; filter: none; scale: 1; transition: opacity 140ms 170ms, filter 200ms 170ms, scale 270ms 155ms var(--spring); }
+/* The button's label blurs away while the glass is still small, and the menu's comes into focus as it grows. */
+.morph-trigger { position: absolute; inset: 0; width: 100%; transition: opacity 180ms 130ms, filter 220ms 130ms; }
+.morph-menu { position: absolute; left: 0; bottom: 0; width: 11em; height: 12.5em; padding: 0.5em; display: grid; opacity: 0; filter: blur(10px); scale: 0.88; transform-origin: 30% 80%; transition: opacity 130ms, filter 130ms, scale 200ms; }
+.morph[data-open] .morph-trigger { opacity: 0; filter: blur(8px); transition: opacity 170ms 30ms, filter 150ms; }
+.morph[data-open] .morph-menu { opacity: 1; filter: none; scale: 1; transition: opacity 130ms 70ms, filter 210ms 70ms, scale 300ms 40ms var(--spring); }
+.morph-menu button.under-finger, .morph:not(.pulled) .morph-menu button:hover { background: rgb(20 24 40 / 0.08); }
+:root[data-theme="dark"] .morph :is(.morph-menu button.under-finger, .morph-menu button:hover) { background: rgb(255 255 255 / 0.12); }
+:root[data-theme="dark"] .morph.pulled .morph-menu button:not(.under-finger) { background: none; }
+.morph-menu button[aria-current="true"]::after { content: ""; width: 0.4em; height: 0.4em; margin-left: auto; border-radius: 50%; background: currentColor; }
 @keyframes bloom {
-  0% { width: 6.5em; height: 2.75em; border-radius: 1.375em; translate: 0; --lit: 0; animation-timing-function: ease-in; }
-  17% { width: 2.8em; height: 2.6em; border-radius: 1.4em; translate: 1.85em; --lit: 1; animation-timing-function: ease-out; }
-  40% { width: 8.6em; height: 9.6em; border-radius: 4em; translate: 0.6em; --lit: 0.85; }
-  62% { width: 11.6em; height: 13.1em; border-radius: 2.6em; translate: 0; --lit: 0.15; animation-timing-function: ease-in-out; }
-  82% { width: 10.85em; height: 12.3em; border-radius: 1.75em; --lit: 0; animation-timing-function: ease-in-out; }
-  100% { width: 11em; height: 12.5em; border-radius: 1.75em; --lit: 0; }
+  0% { width: 6.5em; height: 2.75em; border-radius: 1.375em; translate: 0; --lit: 0; }
+  12% { width: 5.4em; height: 2.7em; border-radius: 1.4em; translate: 0.5em; --lit: 0.28; animation-timing-function: ease-in; }
+  27% { width: 5em; height: 4.3em; border-radius: 2.15em; translate: 0.6em; --lit: 0.18; }
+  44% { width: 8.4em; height: 9.2em; border-radius: 3.9em; translate: 0.25em; --lit: 0.08; animation-timing-function: ease-out; }
+  62% { width: 11.4em; height: 12.95em; border-radius: 2.6em; translate: 0; --lit: 0; animation-timing-function: ease-in-out; }
+  82% { width: 10.9em; height: 12.4em; border-radius: 1.8em; animation-timing-function: ease-in-out; }
+  100% { width: 11em; height: 12.5em; border-radius: 1.75em; }
 }
 @keyframes gather {
-  0% { width: 11em; height: 12.5em; border-radius: 1.75em; translate: 0; --lit: 0; animation-timing-function: ease-in; }
-  45% { width: 3.4em; height: 3em; border-radius: 1.5em; translate: 1.55em; --lit: 0.8; animation-timing-function: ease-out; }
-  75% { width: 6.9em; height: 2.7em; border-radius: 1.35em; translate: -0.2em; --lit: 0.1; animation-timing-function: ease-in-out; }
-  100% { width: 6.5em; height: 2.75em; border-radius: 1.375em; translate: 0; --lit: 0; }
+  0% { width: 11em; height: 12.5em; border-radius: 1.75em; translate: 0; animation-timing-function: ease-in; }
+  24% { width: 8.2em; height: 8.6em; border-radius: 3.6em; translate: 0.3em; }
+  46% { width: 5em; height: 4.4em; border-radius: 2.2em; translate: 0.6em; animation-timing-function: ease-out; }
+  68% { width: 6.1em; height: 2.6em; border-radius: 1.3em; translate: 0.15em; animation-timing-function: ease-in-out; }
+  84% { width: 6.65em; height: 2.8em; border-radius: 1.4em; translate: -0.08em; animation-timing-function: ease-in-out; }
+  100% { width: 6.5em; height: 2.75em; border-radius: 1.375em; translate: 0; }
 }
 
 /* A thumbless scrubber, drawn in CSS because it sits on glass. */
@@ -451,7 +442,9 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .scrubber::-moz-range-thumb { width: 1px; height: 2rem; border: 0; opacity: 0; }
 
 .segments { --n: 3; --i: 0; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0.3em; border-radius: 999px; }
-.tabs { --n: 4; }
+.tabs, .four { --n: 4; }
+/* An index that matches no material leaves the bar without a choice. */
+.segments:not(.lifted):not(:has(input:checked)) .indicator { opacity: 0; }
 .segments:has(label:nth-of-type(2) input:checked) { --i: 1; }
 .segments:has(label:nth-of-type(3) input:checked) { --i: 2; }
 .segments:has(label:nth-of-type(4) input:checked) { --i: 3; }
@@ -467,7 +460,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
   --tint-amount: 0.62;
   background: rgb(255 255 255 / 0.62);
 }
-:root[data-theme="dark"] .indicator { --tint-amount: 0.16; background: rgb(255 255 255 / 0.16); }
+:root[data-theme="dark"] .indicator { --tint: #0c0e14; --tint-amount: 0.5; background: rgb(12 14 20 / 0.5); }
 
 /* With a lens (src/lens.ts), script moves the selection. Lifted, it outgrows the bar and shows labels as selected. */
 /* --rise takes the lens to about 1.25 times the height of the bar, whose padding the resting selection leaves free. */
@@ -479,7 +472,7 @@ a { color: var(--cobalt); text-underline-offset: 0.15em; }
 .has-lens.lifted { --lens: 1; transition: --lens var(--lens-in); }
 .has-lens .indicator {
   transition: none;
-  transform: translateX(calc(var(--x, var(--i)) * 100%)) scale(calc((1 + 0.25 * var(--lens)) * (1 + var(--stretch, 0))), calc((1 + var(--rise) * var(--lens)) * (1 - var(--stretch, 0) * 0.55)));
+  transform: translateX(calc(var(--x, var(--i)) * 100%)) scale(calc((1 + 0.25 * var(--lens)) * (1 + var(--stretch, 0))), calc((1 + var(--rise) * var(--lens)) * (1 - var(--stretch, 0))));
 }
 :root .lensing.has-lens .indicator { background: none; box-shadow: 0 6px 18px rgb(20 24 40 / calc(0.22 * var(--lens))); }
 .lens-canvas { position: absolute; inset: -1.75em; width: calc(100% + 3.5em); height: calc(100% + 3.5em); z-index: 1; pointer-events: none; visibility: hidden; }
@@ -515,7 +508,8 @@ label.row { cursor: pointer; }
   /* As in Apple's Reduced Motion: no springs, stretching or morphing. Light and clearness still answer a touch. */
   .switch-thumb, .indicator, .morph-menu, .morph-trigger { transition-duration: 1ms; transition-delay: 0ms; }
   .parts .morph:is([data-open], .closing) { animation: none; }
-  .glassy :is(button, .tile)[data-glass]:active { transform: none; }
+  .parts .morph { transform: none; }
+  .glassy button[data-glass]:active { transform: none; }
 }
 
 /* Frostier glass that hides more of what is behind it. */
@@ -612,7 +606,7 @@ td.num { font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: now
   .theme-switch { width: 100%; }
   .theme-switch label { flex: 1; }
   /* Fingers need more room than a mouse. */
-  .group .slider, .presets button, .reset, .tilt button { min-height: 2.75rem; }
+  .group .slider, .reset, .tilt button { min-height: 2.75rem; }
   /* A row becomes a block: squeezed columns broke every word onto its own line. */
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   tbody tr { display: grid; gap: 0.25rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
