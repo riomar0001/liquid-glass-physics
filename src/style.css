@@ -54,7 +54,6 @@
   --thumb-amount: 0.98;
   --track: rgb(20 33 43 / 0.24);
   --drop: 0 0 0 1px rgb(20 24 40 / 0.05), 0 1px 3px rgb(20 24 40 / 0.1), 0 8px 20px rgb(20 24 40 / 0.14);
-  /* Larger glass is thicker, so it stands further off the page. */
   --drop-large: 0 0 0 1px rgb(20 24 40 / 0.05), 0 2px 6px rgb(20 24 40 / 0.08), 0 18px 40px rgb(20 24 40 / 0.2);
   --touch-glow: 0.85;
   /* How long any thumb takes to lift into a lens and to turn solid again: switches, sliders and tab bars alike. */
@@ -163,7 +162,6 @@ a {
   outline-offset: 3px;
 }
 
-/* The title and what to do share one band, so the glass starts high on the first screen. */
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -249,7 +247,6 @@ a {
   outline-offset: 2px;
 }
 
-/* Workbench: the glass stays in view while every control changes it. */
 .workbench {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22rem;
@@ -358,7 +355,6 @@ a {
   pointer-events: none;
 }
 
-/* Light starts under the finger at once and drains slowly. */
 .stage,
 .parts {
   transition: --glow 600ms ease-out;
@@ -430,7 +426,6 @@ a {
   );
   transition: --lift var(--lens-out);
 }
-/* At rest a thumb is a quiet white pill; a press lifts it into a clear lens over the value it sets. */
 .glassy input[type="range"]:not(.scrubber):active {
   --lift: 1;
   transition: --lift var(--lens-in);
@@ -512,7 +507,6 @@ a {
     --lift var(--lens-in);
 }
 
-/* Controls: one column of groups, ordered from the physics to the look. */
 .controls {
   position: sticky;
   top: 1rem;
@@ -847,7 +841,6 @@ a {
   min-width: 0;
 }
 
-/* A button that is its own menu: the glass draws in to a bright bead, then blooms, and the labels come into focus. */
 .screen {
   position: relative;
   height: 15em;
@@ -886,7 +879,6 @@ a {
 .morph.closing {
   animation: gather 420ms linear;
 }
-/* Dragged, the open menu gives a little and stretches from the corner it grew out of. */
 .morph {
   --pull-x: 0;
   --pull-y: 0;
@@ -914,7 +906,6 @@ a {
   outline: 2px solid var(--cobalt);
   outline-offset: -3px;
 }
-/* The button's label blurs away while the glass is still small, and the menu's comes into focus as it grows. */
 .morph-trigger {
   position: absolute;
   inset: 0;
@@ -1328,7 +1319,6 @@ label.row {
   }
 }
 
-/* Frostier glass that hides more of what is behind it. */
 @media (prefers-reduced-transparency: reduce) {
   :root,
   :root[data-theme="dark"] {
@@ -1349,8 +1339,6 @@ label.row {
   }
 }
 
-/* The paper: figures, checks and limits, read after experimenting. */
-/* Headings run down the margin and stay beside the text they name. */
 .paper {
   margin-top: 5rem;
 }
@@ -1396,7 +1384,6 @@ label.row {
   column-gap: 1rem;
   align-items: start;
 }
-/* The steps are a real sequence: each formula feeds the next, per pixel. */
 .formula-steps > li::before {
   content: counter(step);
   grid-row: 1 / span 10;
@@ -1546,7 +1533,6 @@ td.num {
   }
 }
 
-/* Phones and narrow tablets: the glass sticks to the top and the controls scroll beneath it. */
 @media (max-width: 760px) {
   :root {
     --gutter: 1rem;

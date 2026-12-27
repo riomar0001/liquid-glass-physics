@@ -135,7 +135,6 @@ function clampPanel(): void {
   state.panel.y = Math.min(Math.max(0, state.panel.y), Math.max(0, h - state.panel.h));
 }
 
-/** Applies the chosen shape and size, keeping the glass centred where it was. */
 function reshape(): void {
   const cx = state.panel.x + state.panel.w / 2;
   const cy = state.panel.y + state.panel.h / 2;
@@ -282,7 +281,6 @@ function setTilt(on: boolean, status: string): void {
 
 type OrientationPermission = { requestPermission?: () => Promise<"granted" | "denied"> };
 
-/** Phones only: a fixed room light seen through a tilting screen. */
 function wireTilt(): void {
   const hasMotionEvents = "DeviceOrientationEvent" in window;
   const requestPermission = hasMotionEvents
@@ -350,7 +348,6 @@ function saveThemePref(pref: ThemePref): void {
   }
 }
 
-/** Brings the page, the theme radios and the glass's reflected sky in line with the preference. */
 function syncTheme(): void {
   theme = resolveTheme(themePref, darkQuery.matches);
   document.documentElement.dataset.theme = theme;
@@ -358,7 +355,6 @@ function syncTheme(): void {
   state.sky = SCENES[theme].sky;
 }
 
-/** Recolours everything, the canvases included. */
 function applyTheme(): void {
   syncTheme();
   resize();

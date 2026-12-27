@@ -8,10 +8,7 @@ const BLOBS = [
 ] as const;
 const LINES = ["n₁ sin θ₁ = n₂ sin θ₂", "R = ½ (Rs + Rp)", "θB = atan(n₂ / n₁)", "R₀ = ((n₁ − n₂) / (n₁ + n₂))²"];
 
-/**
- * Graph paper, colour fields and set formulas: the grid and the letters make every bend of light visible.
- * width and height are in device pixels; dpr scales the drawing to match CSS pixels.
- */
+/** width and height are in device pixels; dpr scales the drawing to match CSS pixels. */
 export function drawBackground(
   canvas: HTMLCanvasElement,
   width: number,

@@ -23,7 +23,6 @@ export function fitShape(shape: Shape, maxW: number, maxH: number): Shape {
   return { w: shape.w * scale, h: shape.h * scale, radius: shape.radius * scale };
 }
 
-/** The shape enlarged or shrunk by factor, corners included, so it keeps its look. */
 export function scaleShape(shape: Shape, factor: number): Shape {
   if (!(Number.isFinite(factor) && factor > 0))
     throw new RangeError(`scaleShape: factor must be positive and finite, got ${factor}`);

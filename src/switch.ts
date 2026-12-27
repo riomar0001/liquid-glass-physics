@@ -1,9 +1,7 @@
-/** A press that moves less than this is a click. */
 const DRAG_THRESHOLD_PX = 4;
 /** How far past its ends a thumb gives, as a share of its travel, however far it is pulled. */
 const MAX_OVERPULL = 0.35;
 
-/** Follows the finger between the ends and yields ever less past them. */
 export function rubberBand(at: number): number {
   if (!Number.isFinite(at)) throw new RangeError(`rubberBand: position must be finite, got ${at}`);
   const past = at < 0 ? at : Math.max(0, at - 1);

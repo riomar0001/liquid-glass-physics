@@ -20,7 +20,6 @@ export function resolveTheme(pref: ThemePref, systemPrefersDark: boolean): Theme
   }
 }
 
-/** The #rrggbb colours of the pictures behind the controls, and the light along their edges. */
 export type Bench = { colors: readonly [string, ...string[]]; crest: string };
 export type PlotColors = {
   paper: string;
@@ -100,7 +99,6 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** WCAG 2 contrast ratio between two #rrggbb colours, from 1 to 21. */
 export function contrastRatio(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);

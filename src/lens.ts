@@ -15,7 +15,6 @@ const MAX_STRETCH = 0.28;
 const MAX_SQUASH = 0.06;
 /** Once let go, the lens starts to flatten this close to its tab, in tabs, and slides the rest of the way flattening. */
 const FLATTEN_WITHIN = 0.5;
-/** How much larger a label is drawn under the lifted lens. */
 const LABEL_GROWTH = 0.14;
 /** A quick tap still shows the lens this long, as on iOS, so the eye can follow it across. */
 const MIN_LIFT_MS = 290;
@@ -66,13 +65,12 @@ export function endCorrection(lens: DOMRectReadOnly, bar: DOMRectReadOnly): numb
   return Math.max(0, bar.left - margin - lens.left) + Math.min(0, bar.right + margin - lens.right);
 }
 
-/** Centre of box in the pixels of a canvas that starts at origin. */
 function centreIn(origin: DOMRectReadOnly, box: DOMRectReadOnly, dpr: number): { x: number; y: number } {
   return { x: (box.left + box.width / 2 - origin.left) * dpr, y: (box.top + box.height / 2 - origin.top) * dpr };
 }
 
 export type Lens = {
-  /** Draws the lens over what the surface below has just drawn. Returns whether it is still moving. */
+  /** Returns whether it is still moving. */
   draw(below: HTMLCanvasElement, dpr: number, material: GlassMaterial, elapsedMs: number): boolean;
 };
 

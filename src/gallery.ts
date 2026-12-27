@@ -1,11 +1,9 @@
 const SKIP_SECONDS = 15;
 /** A press this long opens the menu under the finger, which can then slide to an item and let go. */
 const HOLD_MS = 160;
-/** The furthest an open menu gives when dragged, in px, and the drag at which it has given half of that. */
 const MAX_PULL_PX = 16;
 const HALF_PULL_AT_PX = 90;
 
-/** How far a menu follows a drag: less and less, so it feels held by its corner. */
 export function menuPull(dragged: number): number {
   if (!Number.isFinite(dragged)) throw new RangeError(`menuPull: distance must be finite, got ${dragged}`);
   return (MAX_PULL_PX * dragged) / (Math.abs(dragged) + HALF_PULL_AT_PX);
@@ -85,7 +83,7 @@ function wireMedia(media: HTMLElement): void {
   }).observe(media);
 }
 
-/** Opens the bubble into its menu and back. The closed half is inert, so focus only meets what can be seen. */
+/** The closed half is inert, so focus only meets what can be seen. */
 function wireMenu(morph: HTMLElement): void {
   const trigger = find(morph, ".morph-trigger", HTMLButtonElement);
   const list = find(morph, ".morph-menu", HTMLElement);
@@ -168,7 +166,6 @@ function wireMenu(morph: HTMLElement): void {
   }
 }
 
-/** Makes the sample components work: the picture plays, the menu opens, toggles toggle, the stepper counts. */
 export function wireGallery(host: HTMLElement): void {
   wireMedia(find(host, ".media", HTMLElement));
   wireMenu(find(host, ".morph", HTMLElement));

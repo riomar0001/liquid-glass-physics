@@ -1,7 +1,6 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
 
-/** Typesets every [data-tex] element in LaTeX style; an element keeps its plain-text fallback if its TeX fails. */
 export function typesetMath(root: ParentNode): void {
   for (const el of root.querySelectorAll<HTMLElement>("[data-tex]")) {
     const tex = el.dataset.tex;

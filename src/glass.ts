@@ -1,4 +1,4 @@
-/** One piece of glass: its rectangle and corner radius, CSS px relative to the canvas. */
+/** Rectangle and corner radius in CSS px relative to the canvas. */
 export type GlassPanel = {
   x: number;
   y: number;
@@ -22,7 +22,6 @@ export type Glow = { x: number; y: number; strength: number };
 
 export const CLEAR_TINT = [1, 1, 1, 0.06] as const;
 
-/** What every piece of glass in a scene shares. */
 export type GlassMaterial = {
   /** Brightness of the light, as a multiple of the default. */
   lightDensity: number;
@@ -142,7 +141,6 @@ float fresnelR(float cosI, float n1, float n2) {
 // Kept at ≥ 1 so a low n with high dispersion never asks red to leave a denser medium.
 vec3 channelN() { return max(vec3(1.0), uN + uDispersion * vec3(-0.5, 0.0, 0.5)); }
 
-// The backdrop, blurred by the two passes in createGlass as far as this piece of glass is not clear.
 vec3 behind(vec2 p) {
   vec2 centre = uPanel.xy + uPanel.zw * 0.5;
   vec2 uv = clamp((centre + (p - centre) / uZoom) / uRes, vec2(0.0), vec2(1.0));
@@ -357,7 +355,6 @@ export function createGlass(
     taps: blurLoc("uTaps"),
   };
 
-  /** Horizontal pass into passTextures[0], vertical pass into passTextures[1]. */
   const blurBackdrop = (sigma: number) => {
     gl.useProgram(blurProgram);
     gl.bindVertexArray(vao);

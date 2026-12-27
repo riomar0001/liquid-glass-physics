@@ -130,7 +130,6 @@ export function createSurface(host: HTMLElement, scene: () => SurfaceScene): Gla
     .map((bar) => createLens(bar, refresh))
     .filter((l) => l !== null);
 
-  /** How far a thumb is stretched along its track in this frame. */
   const gel = (el: HTMLElement, centre: number, size: number, elapsedMs: number): number => {
     const before = trailing.get(el);
     if (before === undefined || reducedMotion.matches) {
