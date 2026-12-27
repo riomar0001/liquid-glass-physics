@@ -46,7 +46,6 @@ export type GlassRenderer = {
   /** Draws the backdrop, then the panels in order. Later panels cover earlier ones. */
   render(material: GlassMaterial, panels: readonly GlassPanel[], glow: Glow): void;
   setBackground(background: HTMLCanvasElement): void;
-  dispose(): void;
 };
 
 const VERTEX = `#version 300 es
@@ -260,7 +259,10 @@ function validatePanel(panel: GlassPanel): void {
   }
 }
 
-/** Draws the background and glass panels over it; an overlay leaves the background out, so the page shows around the glass. Returns null where WebGL2 or the shader is unavailable. */
+/**
+ * Draws the background and glass panels over it; an overlay leaves the background out, so the page shows around the
+ * glass. Returns null where WebGL2 or the shader is unavailable.
+ */
 export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasElement, { overlay = false } = {}): GlassRenderer | null {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: overlay });
   if (!gl) {
@@ -279,8 +281,7 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
     return null;
   }
 
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
@@ -421,15 +422,5 @@ export function createGlass(canvas: HTMLCanvasElement, background: HTMLCanvasEle
       gl.disable(gl.BLEND);
     },
     setBackground: upload,
-    dispose() {
-      gl.deleteTexture(texture);
-      for (const tex of passTextures) gl.deleteTexture(tex);
-      for (const fb of framebuffers) gl.deleteFramebuffer(fb);
-      gl.deleteProgram(blurProgram);
-      gl.deleteProgram(backdropProgram);
-      gl.deleteBuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(program);
-    },
   };
 }
