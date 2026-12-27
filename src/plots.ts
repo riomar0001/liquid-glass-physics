@@ -23,7 +23,7 @@ function frame(canvas: HTMLCanvasElement, colors: PlotColors, xMax: number, yMax
   const x = (v: number) => PAD.left + (v / xMax) * w;
   const y = (v: number) => PAD.top + h - (v / yMax) * h;
 
-  ctx.font = '12px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.font = '12px "Geist", system-ui, -apple-system, "Segoe UI", sans-serif';
   ctx.lineWidth = 1;
   ctx.fillStyle = colors.soft;
   ctx.textAlign = "right";

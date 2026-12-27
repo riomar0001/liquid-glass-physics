@@ -333,7 +333,7 @@ async function start(): Promise<void> {
   for (const radio of themeRadios) radio.checked = radio.value === themePref;
   wireTheme();
   renderChecks();
-  // The background sets formulas in STIX Two; drawing before it loads would bake in the fallback face.
+  // The background sets formulas in Geist; drawing before it loads would bake in the fallback face.
   await document.fonts.ready;
   resize();
   renderer = createGlass(canvas, background);

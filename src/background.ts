@@ -44,7 +44,7 @@ export function drawBackground(canvas: HTMLCanvasElement, width: number, height:
   ctx.fillStyle = colors.text;
   ctx.textBaseline = "alphabetic";
   const size = Math.round(cell * 2.2);
-  ctx.font = `italic ${size}px "STIX Two Text", "Times New Roman", serif`;
+  ctx.font = `500 ${size}px "Geist", system-ui, sans-serif`;
   for (let row = 0, y = cell * 4; y < canvas.height; row++, y += cell * 5) {
     const text = LINES[row % LINES.length] ?? "";
     ctx.fillText(text, cell * (1 + (row % 2) * 6), y);
